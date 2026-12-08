@@ -222,7 +222,7 @@
 <dialog class="dialogue" id="dialogueRepartir" aria-labelledby="titreRepartir" aria-describedby="effetRepartir">
   <form method="dialog">
     <h2 id="titreRepartir">Repartir de zéro&nbsp;?</h2>
-    <p id="effetRepartir">Tes points, tes séries, tes records, tes coupes et tes étoiles seront effacés dans tous les thèmes. Tu recommenceras avec un joker. Ton carnet de surprises est conservé.</p>
+    <p id="effetRepartir">Tes points, tes séries, tes records, tes coupes et tes étoiles seront effacés dans tous les thèmes. Tu recommenceras avec un joker. Ton carnet de surprises sera vidé aussi.</p>
     <div class="actions">
       <button value="annuler" autofocus>Annuler</button>
       <button class="b-effacer" value="effacer">Effacer ma progression</button>
@@ -233,7 +233,7 @@
 <p class="aide">Tu commences avec un joker. Il donne la réponse et garde ta série. Les réponses justes sans aide rapportent des points. Gagne des jokers avec les coupes, les étoiles d’or et toutes les 10 bonnes réponses (jusqu’à 3 jokers pour ces deux dernières). Après la coupe Or, chaque série de 10, 15, 20… bonnes réponses sans aide au niveau Défi rapporte une étoile d’or et une surprise. Après une erreur, réussis la question suivante sans aide : c’est le rattrapage, ta série reprend (une fois par série). Des surprises arrivent au fil des bonnes réponses. Objectif du jour : 10 bonnes réponses, avec ou sans méthode. Le bonus rapidité est facultatif. Tu as toujours le temps de finir ta question.</p>
 <p class="aide">Un nombre peut s’écrire en décimal (2,5), en fraction (5/2) ou en négatif avec la touche −. Pour une expression, utilise les touches sous la case : l’écriture lue par l’applet s’affiche dessous. Pour une décomposition, écris par exemple 2^3 × 3 × 5. La touche Entrée vérifie la réponse.</p>
 
-<footer class="aide"><span id="version">Version du 8 décembre 2026 · 2026120812</span></footer>
+<footer class="aide"><span id="version">Version du 8 décembre 2026 · 2026120818</span></footer>
 
 <script>
 "use strict";
@@ -1580,8 +1580,8 @@ $("bRepartir").addEventListener("click",()=>{
 });
 dialogueRepartir.addEventListener("close",()=>{
   if(dialogueRepartir.returnValue==="effacer"){
-    const {carnet,jours,dernierJour}=partie;
-    Object.assign(partie,progressionInitiale(partie.bonusRapide),{carnet,jours,dernierJour});
+    const {jours,dernierJour}=partie;
+    Object.assign(partie,progressionInitiale(partie.bonusRapide),{jours,dernierJour});
     nouvelle();
     $("retour").textContent="Tu repars de zéro.";
     $("theme").focus();
