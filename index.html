@@ -3,19 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fractions — s'entraîner</title>
+<title>Automatismes 3e — s’entraîner</title>
 <style>
   :root{
-    --ink:#221D35; --inksoft:#514765; --craie:#F5F3FA; --trait:#BEB4D2;
-    --bleu:#5334A5; --brique:#963329; --vert:#216346; --ocre:#624295;
+    --ink:#221D35; --inksoft:#514765; --craie:#F3F3FA; --trait:#BEB4D2;
+    --bleu:#3B3F99; --brique:#963329; --vert:#216346; --ocre:#7A4E0C;
+    --fond-accent:#E1E2F5;
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--craie);color:var(--ink);
        font:17px/1.5 "Helvetica Neue",Arial,sans-serif;padding:14px;max-width:980px;margin-inline:auto}
   .accueil{border-radius:14px;padding:18px 20px;margin:0 0 16px;color:#fff;
-           background:linear-gradient(115deg,#231849,#49338B)}
+           background:linear-gradient(115deg,#22255E,#4A4FB5)}
   h1{font-size:clamp(1.35rem,4vw,2rem);line-height:1.12;margin:0 0 6px;font-weight:800;letter-spacing:-.02em}
-  .sous{font-size:.95rem;color:#F1ECFF;margin:0}
+  .sous{font-size:.95rem;color:#F3F0FF;margin:0}
   .progression{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px 24px;
                align-items:center;background:#fff;border:1px solid var(--trait);border-radius:12px;
                padding:11px 14px;margin:0 0 12px}
@@ -25,16 +26,15 @@
   .options-partie{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-top:6px}
   .option-rapidite{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:.92rem}
   .option-rapidite input{width:1.05rem;height:1.05rem;accent-color:var(--bleu)}
-  .option-rapidite input:focus-visible{outline:2px solid var(--bleu);outline-offset:3px}
   .score-jeu{color:var(--bleu);font-weight:750}
   .serie{min-width:0;font-size:.92rem}
   .titre-serie{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 8px}
   .titre-serie b{font-variant-numeric:tabular-nums;color:var(--bleu)}
   progress{display:block;width:100%;height:.65rem;margin:5px 0 0;border:0;border-radius:20px;
-           background:#E9E1F7;accent-color:var(--bleu);overflow:hidden}
-  progress::-webkit-progress-bar{background:#E9E1F7;border-radius:20px}
-  progress::-webkit-progress-value{background:linear-gradient(90deg,#6540B8,#8750CE);border-radius:20px;transition:width .25s ease}
-  progress::-moz-progress-bar{background:#6540B8;border-radius:20px}
+           background:var(--fond-accent);accent-color:var(--bleu);overflow:hidden}
+  progress::-webkit-progress-bar{background:var(--fond-accent);border-radius:20px}
+  progress::-webkit-progress-value{background:var(--bleu);border-radius:20px;transition:width .25s ease}
+  progress::-moz-progress-bar{background:var(--bleu);border-radius:20px}
   .coupes{display:flex;flex-wrap:wrap;gap:6px;grid-column:1/-1;margin:0;padding:0;list-style:none}
   .coupe{padding:3px 9px;border:1px dashed var(--trait);border-radius:20px;color:var(--inksoft);font-size:.84rem}
   .coupe.gagnee{border-style:solid;border-color:currentColor;font-weight:750}
@@ -43,8 +43,11 @@
   .coupe[data-coupe="2"].gagnee{color:#6D4A06;background:#FFF0CB}
   .coupe:not(.gagnee) .icone-coupe{filter:grayscale(1);opacity:.64}
   .coupe.etoiles.gagnee{color:#6D4A06;background:#FFF0CB}
-  .ligne.ligne-probleme{font-size:1.08rem}
-  .surprise{margin-top:12px;padding:10px 12px;border:1.5px dashed var(--bleu);border-radius:12px;background:#EFEAFB;color:var(--ink);
+  .titre-coupes{grid-column:1/-1;margin:0 0 -4px;font-size:.84rem;color:var(--inksoft)}
+  .titre-coupes b{color:var(--ink)}
+  .record{color:var(--inksoft);font-weight:600}
+  .medailles{letter-spacing:-.1em;margin-left:2px}
+  .surprise{margin-top:12px;padding:10px 12px;border:1.5px dashed var(--bleu);border-radius:12px;background:var(--fond-accent);color:var(--ink);
             animation:arrivee-surprise .5s ease-out both}
   .surprise p{margin:.3em 0}
   .titre-surprise{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;font-weight:750;color:var(--bleu)}
@@ -52,16 +55,16 @@
   .surprise details,.carnet details{margin:.2em 0}
   .surprise summary,.carnet summary{cursor:pointer;font-weight:650;color:var(--bleu);min-height:32px;display:list-item}
   @keyframes arrivee-surprise{0%{opacity:0;transform:scale(.96)}100%{opacity:1;transform:scale(1)}}
-  @media(prefers-reduced-motion:reduce){.surprise{animation:none}}
+  .rattrapage{color:var(--ink)}
+  .redescendre{margin-top:8px;font-size:.95rem}
+  .redescendre button{display:block;margin-top:6px}
   .carnet{margin:10px 0 0;font-size:.95rem}
   .carnet>summary{font-size:.92rem}
   .carnet ul{list-style:none;margin:8px 0 0;padding:0}
   .carnet li{padding:8px 0;border-top:1px solid var(--trait);line-height:1.45}
-  .ligne select{max-width:100%}
-  .egalite{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
   .gain{white-space:nowrap;color:var(--bleu);font-weight:750}
   #bJoker:disabled{opacity:.64;cursor:default}
-  #bJoker:not(:disabled){background:#EDE3FF;color:#382164;border-color:#785AB0}
+  #bJoker:not(:disabled){background:var(--fond-accent);color:var(--ink);border-color:var(--bleu)}
   .palier{margin-top:5px;color:var(--bleu);font-weight:750}
   .celebration-coupe{display:grid;grid-template-columns:3rem minmax(0,1fr);align-items:center;gap:12px;
                     margin-top:10px;padding:10px 12px;border:1px solid currentColor;border-radius:12px;
@@ -73,26 +76,14 @@
   .suite-coupe{font-size:.92rem;font-weight:600;line-height:1.35}
   .coupe-animee{position:relative;display:grid;place-items:center;min-height:3rem;isolation:isolate;
                 font-size:2rem;line-height:1;animation:apparition-coupe .85s cubic-bezier(.15,.7,.25,1) both}
-  .coupe-animee::before,.coupe-animee::after{position:absolute;line-height:1;pointer-events:none;
-                opacity:0;animation:eclat-coupe .85s ease-out both}
-  .coupe-animee::before{content:"✦";left:0;top:3px;font-size:.95rem;--eclat-x:-9px;--eclat-y:-9px}
-  .coupe-animee::after{content:"✧";right:0;bottom:2px;font-size:1.15rem;--eclat-x:9px;--eclat-y:8px}
   @keyframes apparition-coupe{
     0%{opacity:0;transform:translateY(7px) scale(.5)}
     52%{opacity:1;transform:translateY(-3px) scale(1.17)}
     100%{opacity:1;transform:translateY(0) scale(1)}
   }
-  @keyframes eclat-coupe{
-    0%,22%{opacity:0;transform:scale(.5)}
-    47%{opacity:1}
-    100%{opacity:0;transform:translate(var(--eclat-x),var(--eclat-y)) scale(1.1)}
-  }
-  @media(prefers-reduced-motion:reduce){
-    .coupe-animee,.coupe-animee::before,.coupe-animee::after{animation:none}
-  }
+  @media(prefers-reduced-motion:reduce){.coupe-animee,.surprise{animation:none}progress::-webkit-progress-value{transition:none}}
   .theme-mobile{display:none}
   .aide-passage{font-size:.84rem;color:var(--inksoft);margin:7px 0 0}
-  @media(prefers-reduced-motion:reduce){progress::-webkit-progress-value{transition:none}}
   .barre{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px}
   button{font:inherit;font-size:.86rem;min-height:44px;padding:6px 11px;border:2px solid var(--trait);
          background:#fff;color:var(--ink);border-radius:4px;cursor:pointer}
@@ -102,22 +93,37 @@
   .principal{background:var(--bleu);border-color:var(--bleu);color:#fff;font-weight:700}
   .compteur{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;color:var(--inksoft);margin:0 0 10px}
   .compteur b{color:var(--ink)}
+  @media(max-width:540px){.compteur{gap:2px 12px;font-size:.86rem;margin-bottom:8px}}
   .panneau{background:#fff;border:1.5px solid var(--trait);border-radius:12px;padding:16px}
   .theme{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--ocre);font-weight:700;margin:0 0 6px}
-  .consigne{font-size:1.05rem;margin:0 0 14px}
+  .semblable{color:var(--inksoft);font-weight:600;text-transform:none;letter-spacing:0}
+  .consigne{font-size:1.05rem;margin:0 0 12px}
   .ligne{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:1.25rem;margin:6px 0}
+  .ligne-reponse{margin-top:6px;font-size:1.1rem}
+  .expr{white-space:nowrap}
+  .expr i,.ligne i,.methode i,.consigne i{font-family:"Times New Roman",Times,serif;font-size:1.12em}
+  sup{font-size:.7em;line-height:0}
   .fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 2px;line-height:1.15}
   .fr>span:first-child{padding:0 3px}
   .fr>span:last-child{border-top:2px solid currentColor;padding:0 3px}
-  .fr input{margin:2px 0}
-  input[type=text]{font:inherit;font-size:1.1rem;width:3.6em;padding:3px 4px;border:2px solid var(--trait);
-                   border-radius:4px;text-align:center;background:#fff;color:var(--ink)}
+  .saisie{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px}
+  .saisie-expr{display:flex;width:100%;max-width:30rem}
+  input[type=text]{font:inherit;font-size:1.1rem;width:5.2em;padding:5px 6px;border:2px solid var(--trait);
+                   border-radius:4px;text-align:center;background:#fff;color:var(--ink);min-height:44px}
+  input.large{width:7.5em}
+  .saisie-liste{display:flex;width:100%;max-width:30rem}
+  .saisie-liste input{width:100%;text-align:left}
+  .fr .saisie input{width:3.6em;margin:2px 0}
+  .touche[data-ins="²"],.touche[data-ins="³"]{font-size:1.35rem;font-weight:700}
+  .saisie-expr input{width:100%;flex:1 1 12rem;text-align:left;font-size:1.15rem}
   input[type=text]:focus{outline:3px solid #9CC3D5;border-color:var(--bleu)}
-  select{font:inherit;font-size:1.15rem;padding:3px 6px;border:2px solid var(--trait);border-radius:4px;background:#fff}
+  .clavier{display:inline-flex;gap:4px;flex-wrap:wrap}
+  .touche{min-width:44px;font-size:1.05rem;padding:4px 8px;background:var(--fond-accent);border-color:var(--trait)}
+  .touche i{font-family:"Times New Roman",Times,serif;font-size:1.2em}
+  .apercu{flex-basis:100%;font-size:1rem;color:var(--inksoft);min-height:1.5em}
+  .apercu.faux{font-weight:600}
+  select{font:inherit;font-size:1.1rem;padding:5px 6px;border:2px solid var(--trait);border-radius:4px;background:#fff;min-height:44px;max-width:100%}
   .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
-  .fractions-nommees{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:1.25rem;margin:6px 0 10px}
-  .fractions-nommees b{color:var(--bleu)}
-  .semblable{color:var(--inksoft);font-weight:600;text-transform:none;letter-spacing:0}
   .retour{margin-top:14px;font-size:1rem;min-height:2.4em}
   .dialogue{width:min(26rem,calc(100% - 24px));padding:20px;border:1px solid var(--trait);
             border-radius:12px;background:#fff;color:var(--ink)}
@@ -129,46 +135,17 @@
   .faux{color:var(--brique);font-weight:700}
   .methode{margin-top:10px;border-left:4px solid var(--bleu);padding:6px 12px;background:#F2F6F8;font-size:1rem}
   .methode .ligne{font-size:1.1rem}
-  .schema-fractions{margin:12px 0;max-width:38rem}
-  .schema-fractions figcaption{font-size:.9rem;margin-bottom:6px}
-  .ligne-bande{display:grid;grid-template-columns:2.5rem minmax(0,1fr);align-items:center;gap:8px;margin:6px 0}
-  .schema-calcul .ligne-bande{grid-template-columns:4rem minmax(0,1fr)}
-  .schema-calcul .ligne-bande>span{justify-self:center}
-  .etiquette-fraction{display:inline-flex;align-items:center;gap:3px;font-size:.9rem;white-space:nowrap}
-  .etiquette-fraction .fr{margin:0}
-  .etiquette-fraction .fr>span{padding-inline:1.5px}
-  .bande-fraction{display:grid;grid-template-columns:repeat(var(--unites),minmax(0,1fr));height:1.7rem;
-                 border:2px solid #364b55;background:#fff;color:#364b55}
-  .unite-bande{display:grid;grid-template-columns:repeat(var(--parts),minmax(0,1fr));position:relative}
-  .unite-bande:not(:last-child)::after{content:"";position:absolute;inset:0 0 0 auto;border-right:2px solid}
-  .part-bande:not(:last-child){border-right:1px solid}
-  .limite-part-origine{position:relative}
-  .limite-part-origine::before{content:"";position:absolute;inset:0 auto 0 0;border-left:2px solid}
-  .part-hachuree{background:repeating-linear-gradient(135deg,#e1edf0 0 4px,#577987 4px 6px)}
-  .part-hachuree-seconde{background:repeating-linear-gradient(45deg,#f3e7d2 0 4px,#795b32 4px 6px)}
-  .part-avec-valeur{container-type:inline-size;display:grid;place-items:center}
-  .valeur-part{background:#fff;padding-inline:1px;color:var(--ink);font-size:.75rem;line-height:1.2;white-space:nowrap}
-  @container (width < 2.15rem){.valeur-part{display:none}}
-  @container (width < 4.25rem){.valeur-part-longue{display:none}}
-  .legende-reste{font-size:.9rem;margin:6px 0}
-  .droite-graduee{display:block;width:100%;max-width:40rem;height:auto;margin:4px 0 10px;color:#364b55;overflow:visible}
-  .droite-graduee text{font:600 16px "Helvetica Neue",Arial,sans-serif;fill:var(--ink)}
-  .droite-graduee .nom-point{fill:var(--bleu);font-size:18px;font-weight:800}
-  .droite-graduee .point{fill:var(--bleu)}
-  .droite-graduee .parcours{stroke:var(--bleu);stroke-width:9;stroke-linecap:butt;opacity:.4}
-  .droite-graduee .lecture{font-size:12.5px;font-weight:600;fill:var(--inksoft)}
-  @media (forced-colors:active){
-    .droite-graduee{forced-color-adjust:none;color:CanvasText}
-    .droite-graduee text,.droite-graduee .nom-point{fill:CanvasText}
-    .droite-graduee .point{fill:Highlight}
-    .droite-graduee .parcours{stroke:Highlight}
-  }
-  @media (forced-colors:active){
-    .bande-fraction{forced-color-adjust:none;background:Canvas;border-color:CanvasText;color:CanvasText}
-    .part-hachuree{background:repeating-linear-gradient(135deg,Canvas 0 4px,CanvasText 4px 6px)}
-    .part-hachuree-seconde{background:repeating-linear-gradient(45deg,Canvas 0 4px,CanvasText 4px 6px)}
-    .valeur-part{background:Canvas;color:CanvasText}
-  }
+  .methode p{margin:.4em 0}
+  .etapes{margin:.3em 0;padding-left:1.3em}
+  .etapes li{margin:.15em 0}
+  .tableau{border-collapse:collapse;margin:8px 0;font-size:1.05rem;max-width:100%}
+  .tableau td,.tableau th{border:1.5px solid #364b55;padding:4px 10px;text-align:center;min-width:3.2rem}
+  .tableau th{background:var(--fond-accent);font-weight:700;text-align:left}
+  .tableau input{width:4.6em}
+  .defile{overflow-x:auto;max-width:100%}
+  figure{margin:10px 0}
+  figure svg{display:block;width:100%;max-width:34rem;height:auto}
+  figcaption{font-size:.9rem;color:var(--inksoft)}
   .aide{font-size:.85rem;color:var(--inksoft);margin-top:14px;line-height:1.45}
   .sr{position:absolute;left:-9999px}
   @media(max-width:540px){
@@ -178,30 +155,25 @@
     .barre{display:none}
     .theme-mobile{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-weight:700}
     .theme-mobile select{min-width:0;max-width:100%;min-height:44px;font-size:1rem}
-    .droite-graduee text{font-size:27px}
-    .droite-graduee .nom-point{font-size:30px}
-    .droite-graduee .lecture{font-size:19px}
+    .panneau{padding:12px}
+    .tableau{font-size:.95rem}
+    .tableau td,.tableau th{padding:4px 5px;min-width:2.4rem}
+    .tableau th{max-width:4.8rem;font-size:.82rem;line-height:1.2;hyphens:auto}
+    .tableau td{padding:3px 3px}
+    .tableau input{width:3.1em;padding:4px 2px;font-size:1rem}
+    .ligne{font-size:1.15rem}
   }
+
 </style>
 </head>
 <body>
 
 <header class="accueil">
-  <h1>Fractions — s’entraîner</h1>
-  <p class="sous">Choisis un thème déjà étudié. Calcule au brouillon sans calculatrice.</p>
+  <h1>Automatismes 3e — s’entraîner</h1>
+  <p class="sous">Choisis un thème. Calcule au brouillon, sans calculatrice.</p>
 </header>
 
-<div class="barre" role="group" aria-label="Choisir un thème">
-  <button data-mode="melange" aria-pressed="true">Tout mélanger</button>
-  <button data-mode="entier" aria-pressed="false">Entier + fraction</button>
-  <button data-mode="quotient" aria-pressed="false">Quotient</button>
-  <button data-mode="droite" aria-pressed="false">Droite graduée</button>
-  <button data-mode="denominateur" aria-pressed="false">Dénominateur donné</button>
-  <button data-mode="comparer" aria-pressed="false">Comparer</button>
-  <button data-mode="calcul" aria-pressed="false">Additionner, soustraire</button>
-  <button data-mode="probleme" aria-pressed="false">Problème</button>
-  <button data-mode="partie" aria-pressed="false">Fraction d'un nombre</button>
-</div>
+<div class="barre" role="group" aria-label="Choisir un thème" id="barreThemes"></div>
 <label class="theme-mobile">Thème <select id="themeMobile"></select></label>
 
 <div class="progression">
@@ -214,10 +186,11 @@
     <span class="score-jeu"><b id="nPoints">0</b> points de jeu</span>
   </div>
   <div class="serie">
-    <div class="titre-serie"><span id="libelle-serie">Série sans aide</span><span><b id="nSerie">0</b> / <span id="nObjectif">5</span></span></div>
+    <div class="titre-serie"><span id="libelle-serie">Série sans aide</span><span><b id="nSerie">0</b> / <span id="nObjectif">5</span><span class="record" id="record"></span></span></div>
     <progress id="progression" aria-labelledby="libelle-serie" max="5" value="0"></progress>
   </div>
-  <ul class="coupes" aria-label="Coupes du thème">
+  <p class="titre-coupes" id="titreCoupes">Coupes du thème <b id="nomThemeCoupes">Tout mélanger</b></p>
+  <ul class="coupes" aria-labelledby="titreCoupes">
     <li class="coupe" data-coupe="0"><span class="icone-coupe" aria-hidden="true">🏆</span> Bronze<span class="etat-coupe sr"> à gagner</span></li>
     <li class="coupe" data-coupe="1"><span class="icone-coupe" aria-hidden="true">🏆</span> Argent<span class="etat-coupe sr"> à gagner</span></li>
     <li class="coupe" data-coupe="2"><span class="icone-coupe" aria-hidden="true">🏆</span> Or<span class="etat-coupe sr"> à gagner</span></li>
@@ -225,7 +198,7 @@
   </ul>
 </div>
 
-<p class="compteur"><span>Réponses justes : <b id="nJuste">0</b> sur <b id="nTotal">0</b></span></p>
+<p class="compteur"><span>Réponses justes : <b id="nJuste">0</b> sur <b id="nTotal">0</b></span><span title="Objectif du jour : 10 bonnes réponses"><span aria-hidden="true">🎯</span> <span id="objectifJour">0 / 10 aujourd’hui</span></span><span id="blocJours" hidden><span aria-hidden="true">📅</span> <b id="nJours">0</b> <span id="motJours">jour</span><span class="sr"> d’entraînement</span></span></p>
 
 <div class="panneau">
   <p class="theme" id="theme" tabindex="-1"></p>
@@ -249,996 +222,855 @@
 <dialog class="dialogue" id="dialogueRepartir" aria-labelledby="titreRepartir" aria-describedby="effetRepartir">
   <form method="dialog">
     <h2 id="titreRepartir">Repartir de zéro&nbsp;?</h2>
-    <p id="effetRepartir">Tes points, tes séries, tes coupes et tes étoiles seront effacés dans tous les thèmes. Tu recommenceras avec un joker. Ton carnet de surprises est conservé.</p>
+    <p id="effetRepartir">Tes points, tes séries, tes records, tes coupes et tes étoiles seront effacés dans tous les thèmes. Tu recommenceras avec un joker. Ton carnet de surprises est conservé.</p>
     <div class="actions">
       <button value="annuler" autofocus>Annuler</button>
       <button class="b-effacer" value="effacer">Effacer ma progression</button>
     </div>
   </form>
 </dialog>
-<p class="aide">Tu commences avec un joker. Il donne la réponse et garde ta série. Les réponses justes sans aide rapportent des points. Gagne des jokers avec les coupes et les étoiles d’or. Après la coupe Or, chaque série de 10, 15, 20… bonnes réponses sans aide au niveau Défi rapporte une étoile d’or, et un joker si tu en as moins de 3. Des surprises arrivent au fil des bonnes réponses, et chaque étoile d’or en apporte une. Le bonus rapidité est facultatif. Tu as toujours le temps de finir ta question.</p>
-<p class="aide">Pour une fraction, saisis le numérateur en haut et le dénominateur en bas. Une fraction égale au résultat est acceptée. Simplifier reste facultatif. Lorsqu’un dénominateur est donné, complète la case du numérateur. Dans une case de saisie, la touche Entrée vérifie la réponse.</p>
+<p class="aide">Chaque thème a son niveau, sa série et ses trois coupes ; « Tout mélanger » a aussi les siens. Les médailles 🥉🥈🥇 à côté d’un thème montrent les coupes déjà gagnées, et ⭐ les étoiles d’or.</p>
+<p class="aide">Tu commences avec un joker. Il donne la réponse et garde ta série. Les réponses justes sans aide rapportent des points. Gagne des jokers avec les coupes, les étoiles d’or et toutes les 10 bonnes réponses (jusqu’à 3 jokers pour ces deux dernières). Après la coupe Or, chaque série de 10, 15, 20… bonnes réponses sans aide au niveau Défi rapporte une étoile d’or et une surprise. Après une erreur, réussis la question suivante sans aide : c’est le rattrapage, ta série reprend (une fois par série). Des surprises arrivent au fil des bonnes réponses. Objectif du jour : 10 bonnes réponses, avec ou sans méthode. Le bonus rapidité est facultatif. Tu as toujours le temps de finir ta question.</p>
+<p class="aide">Un nombre peut s’écrire en décimal (2,5), en fraction (5/2) ou en négatif avec la touche −. Pour une expression, utilise les touches sous la case : l’écriture lue par l’applet s’affiche dessous. Pour une décomposition, écris par exemple 2^3 × 3 × 5. La touche Entrée vérifie la réponse.</p>
 
-<footer class="aide"><span id="version">Version du 8 décembre 2026 · 2026120813</span></footer>
+<footer class="aide"><span id="version">Version du 8 décembre 2026 · 2026120812</span></footer>
 
 <script>
 "use strict";
-// ---------- outils ----------
+// ---------- hasard ----------
 const pgcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a;};
 const ppcm=(a,b)=>a/pgcd(a,b)*b;
 let hasard=()=>Math.random();
 const alea=(a,b)=>a+Math.floor(hasard()*(b-a+1));
 const choix=t=>t[Math.floor(hasard()*t.length)];
-function fr(n, d, numerateurEditable = false) {
-  const libelle = numerateurEditable ? "" : ` role="math" aria-label="${n} sur ${d}"`;
-  return `<span class="fr"${libelle}><span>${n}</span><span>${d}</span></span>`;
-}
-const champ = (id, label, denominateur = false) =>
-  `<input type="text" inputmode="numeric" autocomplete="off" id="${id}" aria-label="${label}"${denominateur ? " data-denominateur" : ""}>`;
-const frChamp = (idn, idd, precision = "") =>
-  `<span class="fr"><span>${champ(idn, "numérateur" + precision)}</span><span>${champ(idd, "dénominateur" + precision, true)}</span></span>`;
+function melanger(t){t=[...t];for(let i=t.length-1;i>0;i--){const j=alea(0,i);[t[i],t[j]]=[t[j],t[i]];}return t;}
+const pile=()=>hasard()<0.5;
 
-function lire(id) {
-  const texte = document.getElementById(id)?.value.trim();
-  if (!texte || !/^\d+$/.test(texte)) return NaN;
-  const valeur = Number(texte);
-  return Number.isSafeInteger(valeur) ? valeur : NaN;
+// ---------- nombres rationnels exacts ----------
+function Q(n,d=1){
+  if(d===0) throw new Error("division par zéro");
+  if(d<0){n=-n;d=-d;}
+  const g=pgcd(n,d)||1;
+  n/=g; d/=g;
+  if(!Number.isSafeInteger(n)||!Number.isSafeInteger(d)) throw new Error("trop grand");
+  return {n:n===0?0:n,d};
 }
+const qadd=(a,b)=>Q(a.n*b.d+b.n*a.d,a.d*b.d);
+const qsub=(a,b)=>Q(a.n*b.d-b.n*a.d,a.d*b.d);
+const qmul=(a,b)=>Q(a.n*b.n,a.d*b.d);
+const qdiv=(a,b)=>Q(a.n*b.d,a.d*b.n);
+const qeq=(a,b)=>!!a&&!!b&&a.n===b.n&&a.d===b.d;
+const qnum=a=>a.n/a.d;
+const qint=n=>Q(n,1);
+const qdec=t=>{ // "2,5" ou "2.5"
+  const s=String(t).replace(",",".");
+  const [e,f=""]=s.replace("-","").split(".");
+  const signe=s.startsWith("-")?-1:1;
+  return Q(signe*Number(e+f),10**f.length);
+};
+const qestEntier=a=>a.d===1;
+function qdecimal(a){ // écriture décimale exacte si elle existe (au plus 6 chiffres après la virgule)
+  let d=a.d,k=0;
+  while(d%2===0){d/=2;k++;}
+  let j=0; while(d%5===0){d/=5;j++;}
+  if(d!==1) return null;
+  const p=Math.max(k,j);
+  if(p>6) return null;
+  const m=Math.abs(a.n)*(10**p)/a.d;
+  let t=String(Math.round(m));
+  if(p>0){t=t.padStart(p+1,"0");t=t.slice(0,-p)+","+t.slice(-p);}
+  return (a.n<0?"−":"")+t;
+}
+// Écriture française d'un entier : espace fine insécable par groupe de trois chiffres à partir de 10 000.
+function ent(n){
+  const s=String(Math.abs(n));
+  const t=Math.abs(n)>=1000?s.replace(/\B(?=(\d{3})+(?!\d))/g," "):s;
+  return (n<0?"−":"")+t;
+}
+function nb(x){ // nombre JS ou rationnel → texte français
+  if(typeof x==="number") x=Q(Math.round(x*1e6),1e6);
+  if(x.d===1) return ent(x.n);
+  const d=qdecimal(x);
+  if(d!==null){const [e,f]=d.replace("−","").split(",");return (x.n<0?"−":"")+ent(Number(e))+","+f;}
+  return frq(x);
+}
+function fr(n,d){return `<span class="fr" role="math" aria-label="${n} sur ${d}"><span>${n}</span><span>${d}</span></span>`;}
+function frq(a){
+  if(a.d===1) return ent(a.n);
+  return (a.n<0?"−":"")+fr(ent(Math.abs(a.n)),ent(a.d));
+}
+// Rationnel : fraction si non décimal, sinon décimal
+const nbq=a=>qdecimal(a)!==null?nb(a):frq(a);
 
-function erreurSaisie() {
-  const zone = document.getElementById("question");
-  for (const menu of zone.querySelectorAll("select")) {
-    if (!menu.value) return menu.dataset.manque || "Choisis un signe.";
-  }
-  for (const champ of zone.querySelectorAll("input")) {
-    const texte = champ.value.trim();
-    if (!texte) return "Complète toutes les cases.";
-    if (!/^\d+$/.test(texte)) return "Saisis un nombre entier positif ou nul, sans virgule.";
-    if (!Number.isSafeInteger(Number(texte))) return "Ce nombre est trop grand. Essaie une écriture plus courte.";
-    if (champ.hasAttribute("data-denominateur") && Number(texte) === 0) {
-      return "Le dénominateur doit être différent de zéro.";
+// ---------- lecture d'un nombre saisi ----------
+function normaliserSaisie(t){
+  return String(t).replace(/[\s  ]+/g,"").replace(/[−–—]/g,"-").replace(/[×*·⋅]/g,"*").replace(/[÷:]/g,"/");
+}
+function parseNombre(texte){
+  const s=normaliserSaisie(texte).replace(",",".");
+  if(!s) return null;
+  try{
+    let m=s.match(/^\(([+-]?\d+(?:\.\d+)?)\)$/); // (−3) : nombre relatif entre parenthèses
+    if(m) return parseNombre(m[1]);
+    m=s.match(/^([+-]?)(\d+)(?:\.(\d+))?$/);
+    if(m) return qdec((m[1]==="-"?"-":"")+m[2]+(m[3]?"."+m[3]:""));
+    m=s.match(/^\(?([+-]?)(\d+)\)?\/\(?([+-]?)(\d+)\)?$/);
+    if(m){
+      if(Number(m[4])===0) return null;
+      const signe=(m[1]==="-")!==(m[3]==="-")?-1:1;
+      return Q(signe*Number(m[2]),Number(m[4]));
     }
+  }catch{return null;}
+  return null;
+}
+function messageNombre(texte){
+  const s=normaliserSaisie(texte).replace(",",".");
+  if(!s) return "Complète toutes les cases.";
+  if(/\/0+$/.test(s)) return "Le dénominateur doit être différent de zéro.";
+  if(/^[a-zA-Z★]\w*(\([a-zA-Z0-9]*\))?=/.test(s)) return "Écris seulement le nombre, sans « x = » ni signe =.";
+  if(/^[+-]?\d+(\.\d+)?(\/\d+)?(%|€|°C?|(mm|cm|dm|m|dam|hm|km)[²³]?|(mg|g|kg|t)|(mL|cL|dL|L|hL)|(s|min|h|j)|(km\/h|m\/s))$/.test(s)) return "Écris seulement le nombre, sans unité.";
+  if(/^[+-]?\d+(\.\d+)?[a-zA-Z]/.test(s)) return "Cette case attend seulement un nombre, sans lettre.";
+  if(/^[+-]?\d{1,3}(\.\d{3}){2,}$/.test(s)) return "En France, on ne sépare pas les milliers par un point. Écris par exemple 1 000 000 ou 1000000.";
+  if(/^[+-]?\d+[.,]$/.test(s)) return "Écris des chiffres après la virgule, ou supprime-la.";
+  if((s.match(/[.,]/g)||[]).length>1) return "Un nombre ne s’écrit qu’avec une seule virgule.";
+  return "Saisis un nombre : entier (12), décimal (2,5) ou fraction (7/3).";
+}
+
+// ---------- expressions littérales ----------
+// Lettres admises : x, y, a, b, n, t, u, k, c, p, z, m…
+function lexer(src){
+  const s=normaliserSaisie(src).replace(/²/g,"^2").replace(/³/g,"^3").replace(/,/g,".");
+  const jetons=[];
+  let i=0;
+  while(i<s.length){
+    const c=s[i];
+    if(/\d/.test(c)){
+      let j=i; while(j<s.length&&/[\d.]/.test(s[j])) j++;
+      const txt=s.slice(i,j);
+      if((txt.match(/\./g)||[]).length>1||txt.endsWith(".")) throw new Error("Un nombre décimal s’écrit avec une seule virgule suivie de chiffres.");
+      jetons.push({t:"num",q:qdec(txt)}); i=j; continue;
+    }
+    if(/[a-zA-Z]/.test(c)){jetons.push({t:"var",v:c.toLowerCase()});i++;continue;}
+    if(c==="^"){
+      let j=i+1; while(j<s.length&&/\d/.test(s[j])) j++;
+      if(j===i+1) throw new Error("Après ^, écris l’exposant, par exemple x^2. Tu peux aussi utiliser la touche ².");
+      const e=Number(s.slice(i+1,j));
+      if(e<1||e>6) throw new Error("Utilise un exposant entre 1 et 6.");
+      jetons.push({t:"pow",e}); i=j; continue;
+    }
+    if("+-*/()".includes(c)){jetons.push({t:c});i++;continue;}
+    if(c==="=") throw new Error("Écris seulement l’expression, sans signe =.");
+    throw new Error(`Le caractère « ${c} » n’est pas reconnu.`);
+  }
+  return jetons;
+}
+function parseExpr(src){
+  const jetons=lexer(src);
+  if(!jetons.length) throw new Error("Écris une expression.");
+  let i=0;
+  const voir=()=>jetons[i], prendre=()=>jetons[i++];
+  function somme(){
+    const termes=[];
+    let s=1;
+    if(voir()?.t==="+"||voir()?.t==="-"){s=prendre().t==="-"?-1:1;}
+    termes.push({s,e:produit()});
+    while(voir()&&(voir().t==="+"||voir().t==="-")){
+      const op=prendre().t;
+      if(voir()&&"+-*/)".includes(voir().t)) throw new Error("Deux signes se suivent. Vérifie ton écriture.");
+      termes.push({s:op==="-"?-1:1,e:produit()});
+    }
+    if(termes.length===1&&termes[0].s===1) return termes[0].e;
+    if(termes.length===1) return {k:"neg",e:termes[0].e};
+    return {k:"somme",termes};
+  }
+  function produit(){
+    const facteurs=[{op:null,e:puissance()}];
+    for(;;){
+      const j=voir();
+      if(!j) break;
+      if(j.t==="*"||j.t==="/"){
+        prendre();
+        if(!voir()||"+-*/)".includes(voir().t)) throw new Error("Un signe opératoire doit être suivi d’un nombre, d’une lettre ou d’une parenthèse.");
+        facteurs.push({op:j.t,e:puissance()});
+        continue;
+      }
+      if(j.t==="var"||j.t==="("){
+        facteurs.push({op:"imp",e:puissance()});
+        continue;
+      }
+      if(j.t==="num"){
+        const avant=facteurs[facteurs.length-1].e;
+        if(avant.k==="par"||(avant.k==="pow"&&avant.b.k==="par")) throw new Error("Écris le nombre devant la parenthèse, par exemple 2(x + 1).");
+        throw new Error("Écris le nombre devant la lettre : 2x et non x2. Pour un carré, utilise la touche ².");
+      }
+      break;
+    }
+    return facteurs.length===1?facteurs[0].e:{k:"prod",facteurs};
+  }
+  function puissance(){
+    let b=atome();
+    while(voir()?.t==="pow"){b={k:"pow",b,e:prendre().e};}
+    return b;
+  }
+  function atome(){
+    const j=prendre();
+    if(!j) throw new Error("L’expression est incomplète.");
+    if(j.t==="num") return {k:"num",q:j.q};
+    if(j.t==="var") return {k:"var",v:j.v};
+    if(j.t==="("){
+      if(voir()?.t===")") throw new Error("Une parenthèse vide ne contient rien à calculer.");
+      const e=somme();
+      if(prendre()?.t!==")") throw new Error("Vérifie les parenthèses : il en manque une.");
+      return {k:"par",e};
+    }
+    if(j.t===")") throw new Error("Vérifie les parenthèses : une parenthèse fermante est en trop.");
+    if(j.t==="pow") throw new Error("Un exposant doit suivre un nombre, une lettre ou une parenthèse.");
+    throw new Error("Deux signes se suivent. Vérifie ton écriture.");
+  }
+  const arbre=somme();
+  if(i<jetons.length){
+    if(jetons[i].t===")") throw new Error("Vérifie les parenthèses : une parenthèse fermante est en trop.");
+    throw new Error("Vérifie ton écriture.");
+  }
+  return arbre;
+}
+
+// Polynômes : {cle: rationnel}, cle = "x2y1" (lettres triées), "" pour la constante
+function cleMono(m){return Object.keys(m).sort().filter(v=>m[v]).map(v=>v+m[v]).join("");}
+function monoDe(cle){const m={};for(const [,v,e] of cle.matchAll(/([a-z])(\d+)/g)) m[v]=Number(e);return m;}
+function pnet(p){const r={};for(const [k,c] of Object.entries(p)) if(c.n!==0) r[k]=c;return r;}
+function padd(p,q,s=1){const r={...p};for(const [k,c] of Object.entries(q)){const v=s===1?c:Q(-c.n,c.d);r[k]=r[k]?qadd(r[k],v):v;}return pnet(r);}
+function pmul(p,q){
+  let r={};
+  for(const [k1,c1] of Object.entries(p)) for(const [k2,c2] of Object.entries(q)){
+    const m=monoDe(k1);for(const [v,e] of Object.entries(monoDe(k2))) m[v]=(m[v]||0)+e;
+    const k=cleMono(m);
+    r[k]=r[k]?qadd(r[k],qmul(c1,c2)):qmul(c1,c2);
+  }
+  return pnet(r);
+}
+function poly(a){
+  switch(a.k){
+    case "num": return pnet({"":a.q});
+    case "var": return {[a.v+"1"]:qint(1)};
+    case "par": return poly(a.e);
+    case "neg": return padd({},poly(a.e),-1);
+    case "pow": {const b=poly(a.b);let r={"":qint(1)};for(let i=0;i<a.e;i++) r=pmul(r,b);return r;}
+    case "somme": {let r={};for(const t of a.termes) r=padd(r,poly(t.e),t.s);return r;}
+    case "prod": {
+      let r=poly(a.facteurs[0].e);
+      for(const f of a.facteurs.slice(1)){
+        const q=poly(f.e);
+        if(f.op==="/"){
+          const cles=Object.keys(q);
+          if(cles.length!==1||cles[0]!=="") throw new Error("Divise seulement par un nombre.");
+          r=pmul(r,{"":qdiv(qint(1),q[""])});
+        } else r=pmul(r,q);
+      }
+      return r;
+    }
+  }
+  throw new Error("Expression non reconnue.");
+}
+function peq(p,q){
+  const k=new Set([...Object.keys(p),...Object.keys(q)]);
+  for(const c of k){const a=p[c]||qint(0),b=q[c]||qint(0);if(!qeq(a,b)) return false;}
+  return true;
+}
+function pval(p,valeurs){ // valeurs : {x: rationnel}
+  let r=qint(0);
+  for(const [k,c] of Object.entries(p)){
+    let t=c;
+    for(const [v,e] of Object.entries(monoDe(k))) for(let i=0;i<e;i++) t=qmul(t,valeurs[v]);
+    r=qadd(r,t);
+  }
+  return r;
+}
+const P=src=>poly(parseExpr(src));
+const lettresDe=a=>{const s=new Set();(function f(n){if(!n)return;if(n.k==="var")s.add(n.v);if(n.e&&typeof n.e==="object")f(n.e);if(n.b)f(n.b);(n.termes||[]).forEach(t=>f(t.e));(n.facteurs||[]).forEach(t=>f(t.e));})(a);return s;};
+
+// Forme : monôme écrit selon la convention (nombre devant, puis lettres, chaque lettre une fois)
+function analyseMonome(n){
+  const r={ok:true,etoile:false,coef:null,lettres:[],nombreApres:false,repetee:false,plusieursNombres:false};
+  const facteurs=n.k==="prod"?n.facteurs:[{op:null,e:n}];
+  for(const [i,f] of facteurs.entries()){
+    if(f.op==="/"){r.ok=false;continue;}
+    if(f.op==="*") r.etoile=true;
+    const e=f.e;
+    if(e.k==="num"){
+      if(r.coef!==null) r.plusieursNombres=true;
+      if(i>0) r.nombreApres=true;
+      r.coef=e.q;
+    } else if(e.k==="var"||(e.k==="pow"&&e.b.k==="var")){
+      const v=e.k==="var"?e.v:e.b.v;
+      if(r.lettres.includes(v)) r.repetee=true;
+      r.lettres.push(v);
+    } else if(e.k==="pow"&&e.b.k==="num"){
+      r.ok=false;
+    } else r.ok=false;
+  }
+  r.conforme=r.ok&&!r.etoile&&!r.nombreApres&&!r.repetee&&!r.plusieursNombres&&!(r.coef&&qeq(r.coef,qint(1))&&r.lettres.length>0);
+  return r;
+}
+const contientParenthese=a=>JSON.stringify(a).includes('"k":"par"');
+// Somme réduite : sans parenthèse, chaque terme est un monôme, deux termes n'ont jamais les mêmes lettres
+function analyseReduite(a){
+  const termes=a.k==="somme"?a.termes:a.k==="neg"?[{s:-1,e:a.e}]:[{s:1,e:a}];
+  const r={reduite:true,raison:"",etoile:false};
+  if(contientParenthese(a)){r.reduite=false;r.raison="parenthese";return r;}
+  const vues=new Set();
+  for(const t of termes){
+    const m=analyseMonome(t.e);
+    if(!m.ok||m.repetee||m.plusieursNombres||m.nombreApres){r.reduite=false;r.raison="terme";return r;}
+    if(m.etoile) r.etoile=true;
+    const cle=cleMono(poly(t.e));
+    const k=Object.keys(poly(t.e))[0]??"zero";
+    if(k==="zero"){r.reduite=false;r.raison="zero";return r;}
+    if(vues.has(k)){r.reduite=false;r.raison="semblables";return r;}
+    vues.add(k);
+    void cle;
+  }
+  return r;
+}
+// Produit d'un nombre (différent de 1) par une parenthèse contenant une somme
+function analyseFactorisee(a){
+  if(a.k!=="prod"||a.facteurs.length!==2||a.facteurs.some(f=>f.op==="/")) return null;
+  const [f1,f2]=a.facteurs.map(f=>f.e);
+  const [nombre,par]=f1.k==="num"?[f1,f2]:[f2,f1];
+  if(nombre.k!=="num"||par.k!=="par"||par.e.k!=="somme") return null;
+  return {k:nombre.q,interieur:par.e};
+}
+
+// ---------- affichage ----------
+const it=v=>`<i>${v}</i>`;
+function rendu(a,parent=null){
+  switch(a.k){
+    case "num": return nb(a.q).replace(/^−/,"−");
+    case "var": return it(a.v);
+    case "par": return "("+rendu(a.e)+")";
+    case "neg": return "−"+rendu(a.e,"neg");
+    case "pow": return rendu(a.b,"pow")+`<sup>${a.e}</sup>`;
+    case "somme": return a.termes.map((t,i)=>(i===0?(t.s<0?"−":""):(t.s<0?" − ":" + "))+rendu(t.e)).join("");
+    case "prod": return a.facteurs.map(f=>(f.op==="*"?" × ":f.op==="/"?" ÷ ":"")+rendu(f.e)).join("");
+  }
+  void parent;
+  return "";
+}
+// m("3x^2+2") : écriture mathématique soignée d'une expression ou d'une égalité
+function m(src){
+  return String(src).split("=").map(c=>`<span class="expr">${rendu(parseExpr(c))}</span>`).join(" = ");
+}
+// Écriture d'un polynôme sous forme réduite (ordre des lettres puis degré décroissant)
+function ecrirePoly(p,ordre=null){
+  const cles=Object.keys(p).filter(k=>p[k].n!==0);
+  const deg=k=>Object.values(monoDe(k)).reduce((s,e)=>s+e,0);
+  cles.sort(ordre||((a,b)=>deg(b)-deg(a)||(a<b?-1:a>b?1:0)));
+  if(!cles.length) return "0";
+  return cles.map((k,i)=>{
+    const c=p[k];const neg=c.n<0;const abs=Q(Math.abs(c.n),c.d);
+    const lettres=Object.entries(monoDe(k)).map(([v,e])=>v+(e>1?"^"+e:"")).join("");
+    const coef=lettres&&qeq(abs,qint(1))?"":(qestEntier(abs)?String(abs.n):qdecimal(abs)?.replace("−","")??`(${abs.n}/${abs.d})`);
+    return (i===0?(neg?"-":""):(neg?"-":"+"))+coef+lettres;
+  }).join("");
+}
+
+// ---------- champs de saisie ----------
+// Champ numérique : entier, décimal ou fraction. Touches facultatives pour « − » et « / ».
+function champNombre(id,label,{touches=[],large=false}={}){
+  const clavier=touches.length?`<span class="clavier" aria-label="Touches">${touches.map(t=>`<button type="button" class="touche" data-cible="${id}" data-ins="${t}" aria-label="Insérer ${t==="−"?"le signe moins":t==="/"?"une barre de fraction":t}">${t}</button>`).join("")}</span>`:"";
+  return `<span class="saisie"><input type="text" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" id="${id}" data-type="nombre" aria-label="${label}"${large?' class="large"':""}>${clavier}</span>`;
+}
+// Champ d'expression littérale avec touches et aperçu.
+function champExpr(id,label,{lettres="x",touches=null}={}){
+  const t=touches||[...lettres,"²","(",")"];
+  return `<span class="saisie saisie-expr"><input type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" id="${id}" data-type="expr" aria-label="${label}" aria-describedby="ap-${id}">
+    <span class="clavier" aria-label="Touches">${t.map(c=>`<button type="button" class="touche" data-cible="${id}" data-ins="${c}" aria-label="Insérer ${c==="²"?"au carré":c==="³"?"au cube":c==="−"?"le signe moins":c}">${/[a-z]/.test(c)?it(c):c}</button>`).join("")}</span>
+    <span class="apercu" id="ap-${id}" aria-live="polite"></span></span>`;
+}
+function menu(id,label,options,manque="Choisis une réponse dans chaque menu."){
+  return `<select id="${id}" aria-label="${label}" data-manque="${manque}"><option value="">…</option>${options.map(o=>typeof o==="string"?`<option>${o}</option>`:`<option value="${o.v}">${o.t}</option>`).join("")}</select>`;
+}
+const valeurChamp=id=>document.getElementById(id)?.value??"";
+const lireNombre=id=>parseNombre(valeurChamp(id));
+function lireExpr(id){
+  const src=valeurChamp(id);
+  try{const a=parseExpr(src);return {a,p:poly(a),src};}catch{return null;}
+}
+function messageExpr(src){
+  try{const a=parseExpr(src);poly(a);return null;}catch(e){return e.message;}
+}
+function apercu(champ){
+  const zone=document.getElementById("ap-"+champ.id);
+  if(!zone) return;
+  const src=champ.value.trim();
+  if(!src){zone.innerHTML="";return;}
+  try{
+    const a=parseExpr(src);poly(a);
+    zone.innerHTML=`Lecture : <span class="expr">${rendu(a)}</span>`;
+    zone.classList.remove("faux");
+  }catch(e){zone.textContent=e.message;zone.classList.add("faux");}
+}
+function erreurSaisie(){
+  const zone=document.getElementById("question");
+  for(const champ of zone.querySelectorAll("select")){
+    if(!champ.value&&!champ.disabled&&!champ.hasAttribute("data-facultatif")) return champ.dataset.manque||"Choisis une réponse dans chaque menu.";
+  }
+  for(const champ of zone.querySelectorAll("input")){
+    const texte=champ.value.trim();
+    if(champ.hasAttribute("data-facultatif")&&!texte) continue;
+    if(!texte) return "Complète toutes les cases.";
+    if(champ.dataset.type==="expr"){const m=messageExpr(texte);if(m) return m;}
+    else if(champ.dataset.type==="liste"){if(parseListe(texte)===null) return "Écris des nombres entiers séparés par des virgules ou des points-virgules, par exemple 1 ; 2 ; 4.";}
+    else if(parseNombre(texte)===null) return messageNombre(texte);
   }
   return null;
 }
+// Liste d'entiers : « 1 ; 2 ; 4 », « 1, 2, 4 » ou « 1 2 4 »
+function parseListe(texte){
+  const morceaux=String(texte).replace(/^\s*[{(\[]|[})\]]\s*$/g,"").replace(/\bet\b/g,";").replace(/\s[-–—]\s/g," ").split(/[;,\s  ]+/).filter(Boolean);
+  if(!morceaux.length||morceaux.some(m=>!/^\d+$/.test(m))) return null;
+  return morceaux.map(Number);
+}
+function champListe(id,label){
+  return `<span class="saisie saisie-liste"><input type="text" inputmode="decimal" autocomplete="off" id="${id}" data-type="liste" aria-label="${label}" placeholder="ex. 1 ; 2 ; 4"></span>`;
+}
+function champFraction(idn,idd,precision=""){
+  return `<span class="fr"><span>${champNombre(idn,"numérateur"+precision)}</span><span>${champNombre(idd,"dénominateur"+precision)}</span></span>`;
+}
+const lireListe=id=>parseListe(valeurChamp(id));
 
-const egal = (a, b, c, d) => BigInt(a) * BigInt(d) === BigInt(b) * BigInt(c);
-const irreductible=(n,d)=>{const g=pgcd(n,d);return [n/g,d/g];};
-const parts={2:"demi",3:"tiers",4:"quart",5:"cinquième",6:"sixième",7:"septième",8:"huitième",9:"neuvième",10:"dixième",11:"onzième",12:"douzième"};
-const pluriel=(n,mot)=>n>1&&!/s$/.test(mot)?mot+"s":mot;
-
-// ---------- bandes de la méthode ----------
-function bandeFraction(numerateur, denominateur, {unites = 1, pasOrigine = 1, secondNumerateur = 0, secondMotif = false, etiquette = ""} = {}) {
-  const cases = Array.from({length: unites}, (_, unite) => {
-    const parts = Array.from({length: denominateur}, (_, part) => {
-      const position = unite * denominateur + part;
-      const classes = ["part-bande"];
-      if (position < numerateur) {
-        classes.push("part-hachuree");
-        if (secondMotif) classes.push("part-hachuree-seconde");
-      }
-      else if (position < numerateur + secondNumerateur) classes.push("part-hachuree-seconde");
-      if (pasOrigine > 1 && part > 0 && part % pasOrigine === 0) classes.push("limite-part-origine");
-      if (etiquette) classes.push("part-avec-valeur");
-      return `<span class="${classes.join(" ")}">${etiquette}</span>`;
-    }).join("");
-    return `<span class="unite-bande">${parts}</span>`;
-  }).join("");
-  return `<div class="bande-fraction" style="--unites:${unites};--parts:${denominateur}" aria-hidden="true">${cases}</div>`;
+// ================== Automatismes 3e (cycle 4) ==================
+const QM="&#8239;?";
+const D=t=>qdec(String(t));
+const nbtxt=q=>{const d=qdecimal(q);return d!==null?d.replace("−","-").replace(",","."):`${q.n}/${q.d}`;};
+const par=n=>n<0?`(−${Math.abs(n)})`:String(n);              // relatif écrit entre parenthèses s'il est négatif
+const parS=n=>n<0?`(-${Math.abs(n)})`:String(n);             // même chose, pour le lecteur d'expressions
+const nz=(a,b)=>{let x;do{x=alea(a,b);}while(x===0);return x;};
+const estPremier=n=>{if(n<2)return false;for(let d=2;d*d<=n;d++) if(n%d===0) return false;return true;};
+const irr=q=>pgcd(q.n,q.d)===1;
+function analyseProduit(a){ // produit d'au moins deux facteurs non numériques ou d'un nombre et d'une parenthèse
+  if(a.k!=="prod"||a.facteurs.some(f=>f.op==="/")) return false;
+  const nonNum=a.facteurs.filter(f=>f.e.k!=="num");
+  return nonNum.length>=1&&a.facteurs.length>=2&&a.facteurs.every(f=>["num","var","pow","par"].includes(f.e.k)&&(f.e.k!=="pow"||f.e.b.k!=="par"||true));
 }
 
-function schemaDeuxFractions(a, b, c, d, legende = "Chaque unité a la même longueur sur les deux lignes. Les hachures représentent les fractions.") {
-  const unites = Math.ceil(Math.max(a / b, c / d));
-  if (unites * Math.max(b, d) > 24) return "";
-  return `<figure class="schema-fractions">
-    <figcaption>${legende}</figcaption>
-    <div class="ligne-bande">${fr(a,b)}${bandeFraction(a,b,{unites})}</div>
-    <div class="ligne-bande">${fr(c,d)}${bandeFraction(c,d,{unites})}</div>
-  </figure>`;
+// ---------- 1. Relatifs et priorités ----------
+function qRelatifs(niveau=1){
+  let src;
+  if(niveau===0){const a=nz(-9,9),b=nz(-9,9),c=nz(-9,9);src=choix([`${parS(a)}*${parS(b)}`,`${parS(a*b)}/${parS(b)}`,`${a}+${parS(b)}*${parS(c)}`,`${a}-${parS(b)}`]);}
+  else if(niveau===1){const a=nz(-9,9),b=nz(-9,9),c=nz(-6,6),d=nz(-6,6);src=choix([`${parS(a)}*${parS(b)}+${parS(c)}*${parS(d)}`,`${parS(a*c)}/${parS(c)}-${parS(b)}`,`${a}-${parS(b)}*(${c}+${parS(d)})`,`(${a}-${parS(b)})*${parS(c)}`]);}
+  else{const a=alea(2,5),b=nz(-5,5),c=alea(2,4);src=choix([`-${a}^2`,`(-${a})^2`,`-${a}^2+${parS(b)}*${c}`,`(-${c})^3`,`2*(-${a})^2-${parS(b)}`,`-${c}^2-(-${a})^2`]);}
+  const res=P(src)[""]||qint(0);
+  const pieges=[];
+  if(src.startsWith(`-${src.match(/^-(\d)/)?.[1]}^2`)){const a=Number(src.match(/^-(\d)/)[1]);pieges.push({v:qadd(res,qint(2*a*a)),msg:`Dans −${a}², seul ${a} est élevé au carré : −${a}² = −(${a} × ${a}) = −${a*a}. À ne pas confondre avec (−${a})² = ${a*a}.`});}
+  if(/^\(-(\d)\)\^2$/.test(src)){const a=Number(src.match(/\d/)[0]);pieges.push({v:qint(-a*a),msg:`(−${a})² = (−${a}) × (−${a}) = ${a*a} : le produit de deux nombres négatifs est positif.`});}
+  pieges.push({v:qmul(res,qint(-1)),msg:"Vérifie la règle des signes : le produit (ou le quotient) de deux nombres de même signe est positif, de signes contraires est négatif."});
+  return {theme:"Relatifs et priorités",reponse:nb(res),
+    html:`<p class="consigne">Calculer sans calculatrice.</p><div class="ligne">${m(src)} = ${champNombre("r1","résultat",{touches:["−"]})}</div>`,
+    corriger(){const x=lireNombre("r1");if(!x)return null;if(qeq(x,res))return{ok:true};for(const p of pieges)if(qeq(x,p.v))return{ok:false,msg:p.msg};return{ok:false};},
+    methode:`<p>Priorités : parenthèses, puissances, multiplications et divisions, puis additions et soustractions. Règle des signes pour × et ÷.</p><div class="ligne">${m(src)}</div>${etapesNum(src)}<div class="ligne">= <b>${nb(res)}</b></div>`,
+    essai:{saisie:[nbtxt(res)],pieges:pieges.filter(p=>!qeq(p.v,res)).map(p=>({saisie:[nbtxt(p.v)]}))}};
+}
+function etapesNum(src){ // détaille les produits, quotients et puissances d'une somme
+  const a=parseExpr(src);
+  const termes=a.k==="somme"?a.termes:null;
+  if(!termes) return "";
+  const vals=termes.map(t=>({s:t.s,v:poly(t.e)[""]||qint(0),txt:rendu(t.e)}));
+  if(vals.length<2) return "";
+  return `<div class="ligne">= ${vals.map((t,i)=>{const v=t.s<0?Q(-t.v.n,t.v.d):t.v;return (i===0?(v.n<0?"−":""):(v.n<0?" − ":" + "))+nb(Q(Math.abs(v.n),v.d));}).join("")}</div>`;
 }
 
-function schemaCalculDeuxFractions(a, b, c, d, denominateur, operation, avecReste = false) {
-  if (denominateur > 24) return "";
-  const pasHaut = denominateur / b, pasBas = denominateur / d;
-  const haut = a * pasHaut, bas = c * pasBas;
-  const decoupage = (parts, pas) => pas === 1
-    ? `${parts} parts déjà à la bonne taille`
-    : `${parts} grandes parts, chacune coupée en ${pas}`;
-  const quantite = n => `${n} ${n === 1 ? "part" : "parts"}`;
-  const geste = operation === "+"
-    ? `Réunis les parts hachurées des deux bandes (${quantite(haut)} et ${quantite(bas)}).`
-    : `Retire à la première bande autant de parts qu’il y en a de hachurées sur la seconde (${quantite(bas)}).`;
-  const reste = denominateur - haut - bas;
-  const etiquette = (n, d, converti) => d === denominateur
-    ? fr(n,d)
-    : `${fr(n,d)} = ${fr(converti,denominateur)}`;
-  return `<figure class="schema-fractions schema-calcul">
-    <figcaption>Chaque bande compte ${denominateur} parts de même taille.
-      En haut, ${decoupage(b,pasHaut)}. En dessous, ${decoupage(d,pasBas)}.
-      ${pasHaut>1||pasBas>1?"Les traits épais délimitent les grandes parts.":""} ${geste}</figcaption>
-    <div class="ligne-bande"><span class="etiquette-fraction">${etiquette(a,b,haut)}</span>${bandeFraction(haut,denominateur,{pasOrigine:pasHaut})}</div>
-    <div class="ligne-bande"><span class="etiquette-fraction">${etiquette(c,d,bas)}</span>${bandeFraction(bas,denominateur,{pasOrigine:pasBas,secondMotif:avecReste})}</div>
-    ${avecReste ? `<div class="ligne-bande"><span>Tout</span>${bandeFraction(haut,denominateur,{secondNumerateur:bas})}</div>
-    <p class="legende-reste">Dans le tout, ${quantite(haut)} du premier groupe puis ${quantite(bas)} du second sont hachurées dans deux sens.
-    Le reste est en blanc : ${fr(reste,denominateur)}.</p>` : ""}
-  </figure>`;
-}
-
-// ---------- générateurs ----------
-// Les couples non multiples donnent un dénominateur commun de 24 au plus
-// pour les problèmes. Les calculs peuvent aussi employer les couples plus larges.
-const denominateursMultiples = [[2,4],[2,6],[3,6],[3,9],[4,8],[4,12],[5,10],[6,12]];
-const denominateursNonMultiples = [[3,4],[3,8],[4,5],[4,6],[6,8],[6,9],[8,12]];
-const numerateursPropres = d => Array.from({length:d-1}, (_,i) => i+1);
-const numerateursPremiersAvec = d => numerateursPropres(d).filter(n => pgcd(n,d) === 1);
-
-function qDenominateur(niveau = 1){
-  const b = niveau === 0 ? alea(2,6) : alea(3,niveau === 1 ? 9 : 6);
-  const a = niveau === 0 ? alea(1,b-1) : choix(numerateursPremiersAvec(b)) + b*alea(0,1);
-  let facteurDepart, facteurCible;
-  if (niveau === 2) {
-    const facteurs = choix([[2,3],[2,5],[3,4]]);
-    [facteurDepart, facteurCible] = hasard() < 0.5 ? facteurs : [...facteurs].reverse();
-  } else {
-    const facteur = alea(2,niveau === 0 ? 3 : 6);
-    [facteurDepart, facteurCible] = niveau === 1 && hasard() < 0.4 ? [facteur,1] : [1,facteur];
-  }
-  const depart = a*facteurDepart, d = b*facteurDepart;
-  const resultat = a*facteurCible, n = b*facteurCible;
-  const etapes = [fr(depart,d)];
-  if (facteurDepart > 1) {
-    etapes.push(fr(`${depart} ÷ ${facteurDepart}`,`${d} ÷ ${facteurDepart}`),fr(a,b));
-  }
-  if (facteurCible > 1) {
-    etapes.push(fr(`${a} × ${facteurCible}`,`${b} × ${facteurCible}`),fr(resultat,n));
-  }
-  return {theme:"Écrire une fraction avec un dénominateur donné",reponse:`${fr(depart,d)} = ${fr(resultat,n)}`,
-    html:`<p class="consigne">Compléter pour obtenir une fraction égale.</p>
-      <div class="ligne">${fr(depart,d)} = ${fr(champ("r1","numérateur"),n,true)}</div>`,
+// ---------- 2. Fractions ----------
+function qFractions(niveau=1){
+  const f=()=>{for(;;){const d=alea(2,9),n=nz(-8,8);if(niveau===0&&n<0)continue;if(pgcd(n,d)===1)return Q(n,d);}};
+  const ecrire=q=>q.n<0?`(-${Math.abs(q.n)}/${q.d})`:`${q.n}/${q.d}`;
+  let src,a=f(),b=f(),c=f();
+  if(niveau===0) src=choix([`${ecrire(a)}+${ecrire(b)}`,`${ecrire(a)}-${ecrire(b)}`,`${ecrire(a)}*${ecrire(b)}`]);
+  else if(niveau===1) src=choix([`${ecrire(a)}*${ecrire(b)}`,`${ecrire(a)}/(${ecrire(b)})`,`${ecrire(a)}+${ecrire(b)}`,`${alea(2,5)}-${ecrire(a)}`]);
+  else src=choix([`${ecrire(a)}+${ecrire(b)}*${ecrire(c)}`,`(1-${ecrire(Q(Math.abs(a.n),a.d))})/(${ecrire(Q(Math.abs(b.n),b.d))})`,`${ecrire(a)}/(${ecrire(b)})-${ecrire(c)}`]);
+  let res;try{res=P(src)[""]||qint(0);}catch{res=qint(0);}
+  const exigeIrr=niveau>0;
+  const affiche=afficherFractions(src);
+  const pieges=[];
+  if(src.includes("+")&&!src.includes("*")&&!src.includes("/(")){pieges.push({v:Q(a.n+b.n,a.d+b.d),msg:"On n’additionne pas les dénominateurs : on écrit d’abord les fractions avec le même dénominateur."});}
+  if(/\/\(/.test(src)&&niveau===1){pieges.push({v:qmul(a,b),msg:"Diviser par une fraction, c’est multiplier par son inverse."});}
+  return {theme:"Fractions",reponse:frq(res),
+    html:`<p class="consigne">Calculer et donner le résultat ${exigeIrr?"sous forme d’une fraction irréductible ou d’un entier":"sous forme d’une fraction"}.</p><div class="ligne">${affiche} = ${champNombre("r1","résultat",{touches:["−","/"]})}</div>`,
     corriger(){
-      const x = lire("r1");
-      if (isNaN(x)) return null;
-      if (x === resultat) return {ok:true};
-      if (x === depart+n-d && facteurDepart === 1) {
-        return {ok:false,msg:"Ta réponse correspond à un ajout au numérateur. Multiplie le numérateur et le dénominateur par le même nombre."};
+      const x=lireNombre("r1");if(!x)return null;
+      const brut=normaliserSaisie(valeurChamp("r1")).match(/^\(?([+-]?)(\d+)\)?\/\(?([+-]?)(\d+)\)?$/);
+      if(qeq(x,res)){
+        if(brut&&pgcd(Number(brut[2]),Number(brut[4]))>1) return exigeIrr?{ok:false,msg:`C’est égal, mais pas irréductible : ${brut[2]} et ${brut[4]} sont divisibles par ${pgcd(Number(brut[2]),Number(brut[4]))}.`}:{ok:true,msg:`Tu peux simplifier : ${frq(res)}.`};
+        return {ok:true};
       }
-      return {ok:false};
+      for(const p of pieges)if(qeq(x,p.v))return{ok:false,msg:p.msg};
+      if(qeq(x,Q(-res.n,res.d)))return{ok:false,msg:"Vérifie le signe."};
+      return{ok:false};
     },
-    methode:`${schemaDeuxFractions(depart,d,resultat,n)}<div class="ligne">${etapes.join(" = ")}</div>`};
+    methode:`<ul class="etapes"><li>Addition, soustraction : même dénominateur, puis on ajoute les numérateurs.</li><li>Multiplication : numérateurs entre eux, dénominateurs entre eux.</li><li>Division : on multiplie par l’inverse.</li></ul><div class="ligne">${affiche} = <b>${frq(res)}</b></div>`,
+    essai:{saisie:[nbtxt(res).includes("/")?`${res.n}/${res.d}`:nbtxt(res)],pieges:[...pieges.filter(p=>!qeq(p.v,res)).map(p=>({saisie:[`${p.v.n}/${p.v.d}`]})),...(exigeIrr&&res.n!==0?[{saisie:[`${2*res.n}/${2*res.d}`]}]:[])]}};
+}
+function afficherFractions(src){
+  // affiche a/b sous forme de fraction empilée, ÷ pour la division entre parenthèses
+  let s=src.replace(/\/\(/g," ÷ (").replace(/\*/g," × ").replace(/\+/g," + ").replace(/(\d|\))-/g,"$1 − ");
+  s=s.replace(/\((-?)(\d+)\/(\d+)\)/g,(t,sg,n,d)=>`(${sg?"−":""}${fr(n,d)})`);
+  s=s.replace(/(\d+)\/(\d+)/g,(t,n,d)=>fr(n,d));
+  s=s.replace(/\(\(/g,"(").replace(/\)\)/g,")");
+  return `<span class="expr">${s.replace(/-/g,"−")}</span>`;
 }
 
-// ---------- droite graduée ----------
-// unites : nombre d'unités dessinées ; q : parts par unité ; p : position du point en parts ;
-// etiquettes : entiers écrits sous la droite.
-function droiteGraduee(unites, q, p, nom, {etiquettes, methode = false} = {}) {
-  const largeur = 640, gauche = 28, droite = 612, y = 64;
-  const pas = (droite - gauche) / (unites * q);
-  const x = k => (gauche + k * pas).toFixed(1);
-  const marques = [];
-  for (let k = 0; k <= unites * q; k++) {
-    const entier = k % q === 0;
-    const h = entier ? 15 : 8;
-    marques.push(`<line x1="${x(k)}" y1="${y - h}" x2="${x(k)}" y2="${y + h}" stroke="currentColor" stroke-width="${entier ? 2.5 : 1.5}"/>`);
-    if (entier && etiquettes.includes(k / q)) {
-      marques.push(`<text x="${x(k)}" y="${y + 36}" text-anchor="middle">${k / q}</text>`);
+// ---------- 3. Puissances et écriture scientifique ----------
+function qPuissances(niveau=1){
+  if(niveau===0||(niveau===1&&pile())){
+    const e=niveau===0?alea(-3,6):alea(-6,8);
+    const t=choix(["dec","dix"]);
+    if(t==="dix"||e<0){
+      const v=e>=0?qint(10**e):Q(1,10**(-e));
+      return {theme:"Puissances",reponse:nb(v),
+        html:`<p class="consigne">Donner l’écriture décimale.</p><div class="ligne"><span class="expr">10<sup>${e<0?"−"+(-e):e}</sup></span> = ${champNombre("r1","écriture décimale",{large:true})}</div>`,
+        corriger(){const x=lireNombre("r1");if(!x)return null;if(qeq(x,v))return{ok:true};if(qeq(x,qint(10*e)))return{ok:false,msg:"10ⁿ n’est pas 10 × n : c’est le produit de n facteurs égaux à 10."};if(e<0&&qeq(x,qint(-(10**(-e)))))return{ok:false,msg:"Un exposant négatif ne donne pas un nombre négatif : 10⁻ⁿ = 1/10ⁿ."};return{ok:false,msg:e<0?`10<sup>${nb(qint(e))}</sup> = 1/10<sup>${-e}</sup> : le 1 est en position ${-e} après la virgule.`:`10<sup>${e}</sup> s’écrit avec un 1 suivi de ${e} zéros.`};},
+        methode:`<p>${e>=0?`10<sup>${e}</sup> s’écrit 1 suivi de ${e} zéro${e>1?"s":""}.`:`10<sup>${nb(qint(e))}</sup> = ${fr(1,`10<sup>${-e}</sup>`)} : le chiffre 1 est au rang ${-e} après la virgule.`}</p><div class="ligne">= <b>${nb(v)}</b></div>`,
+        essai:{saisie:[nbtxt(v)],pieges:e>1?[{saisie:[String(10*e)]}]:[]}};
     }
   }
-  let lecture = "";
-  if (methode) {
-    const ecrire = unites * q <= 12;
-    for (let k = 1; k <= unites * q; k++) {
-      if (k % q === 0) continue;
-      if (ecrire || k === p) lecture += `<text class="lecture" x="${x(k)}" y="${y - 18}" text-anchor="middle">${k}/${q}</text>`;
-    }
-  }
-  const parcours = methode ? `<line class="parcours" x1="${x(0)}" y1="${y}" x2="${x(p)}" y2="${y}"/>` : "";
-  const hauteurNom = methode ? 42 : 24;
-  return `<svg class="droite-graduee" viewBox="0 0 ${largeur} 112" role="img" aria-label="Droite graduée avec le point ${nom}">
-    ${parcours}
-    <line x1="${gauche - 14}" y1="${y}" x2="${droite + 16}" y2="${y}" stroke="currentColor" stroke-width="2"/>
-    <path d="M${droite + 16} ${y - 6} L${droite + 26} ${y} L${droite + 16} ${y + 6} Z" fill="currentColor"/>
-    ${marques.join("")}
-    ${lecture}
-    <circle class="point" cx="${x(p)}" cy="${y}" r="6"/>
-    <text class="nom-point" x="${x(p)}" y="${y - hauteurNom}" text-anchor="middle">${nom}</text>
-  </svg>`;
-}
-
-function qDroite(niveau = 1){
-  let unites, q, etiquettes;
-  if (niveau === 0) {
-    unites = 1; q = alea(2,10); etiquettes = [0,1];
-  } else if (niveau === 1) {
-    unites = alea(2,3); q = alea(2, unites === 2 ? 8 : 6); etiquettes = Array.from({length: unites + 1}, (_, i) => i);
-  } else {
-    unites = alea(2,3); q = alea(3, unites === 2 ? 8 : 6); etiquettes = [0, unites];
-  }
-  const positions = Array.from({length: unites * q - 1}, (_, i) => i + 1).filter(k => niveau === 0 || k % q !== 0);
-  const p = niveau === 0 ? alea(1, q - 1) : choix(niveau === 1 ? positions : positions.filter(k => k > q));
-  const nom = choix(["A","B","M","P","K"]);
-  const [rn, rd] = irreductible(p, q);
-  const e = Math.floor(p / q), r = p % q;
-  const total = unites * q;
-  const reperage = niveau === 2
-    ? `<p>Entre 0 et ${unites}, il y a ${total} intervalles égaux. Une unité en compte donc ${total} ÷ ${unites} = ${q}.</p>`
-    : `<p>De 0 à 1, l’unité est partagée en ${q} intervalles égaux.</p>`;
-  return {theme:"Lire une fraction sur une droite graduée",reponse:`${nom} : ${fr(p,q)}`,
-    html:`<p class="consigne">Lire l’abscisse du point ${nom}. L’écrire sous forme de fraction.</p>
-      ${droiteGraduee(unites, q, p, nom, {etiquettes})}
-      <div class="ligne">Abscisse de ${nom} : ${frChamp("rN","rD")}</div>`,
+  // écriture scientifique
+  const mant=D(choix(["1.2","2.5","3.04","4.7","6.02","7.5","8.1","9.3","1.05"]));
+  const e=niveau===2?alea(-7,9):alea(-4,6);
+  const val=e>=0?qmul(mant,qint(10**e)):qdiv(mant,qint(10**(-e)));
+  const dec=ecrireDecimal(nbtxt(mant),e);
+  return {theme:"Puissances",reponse:`${nb(mant)} × 10<sup>${nb(qint(e))}</sup>`,
+    html:`<p class="consigne">Donner l’écriture scientifique de ${dec}.</p>
+      <div class="ligne">${dec} = ${champNombre("r1","partie décimale")} × 10 <sup>${champNombre("r2","exposant",{touches:["−"]})}</sup></div>`,
     corriger(){
-      const N=lire("rN"),D=lire("rD");
-      if(isNaN(N)||isNaN(D)||D===0) return null;
-      if(egal(N,D,p,q)) return (N===p&&D===q)||(N===rn&&D===rd)?{ok:true}:{ok:true,msg:`Ta fraction est égale à ${fr(p,q)}.`};
-      if(unites>1&&egal(N,D,p,total)) return {ok:false,msg:`Ton dénominateur compte les intervalles de toute la droite. Le dénominateur compte ceux d’une seule unité, de 0 à 1.`};
-      if(D===q+1||(unites>1&&D===total+1)) return {ok:false,msg:"Compte les intervalles entre deux traits, pas les traits eux-mêmes."};
-      if(D===q&&(N===p+1||N===p-1)) return {ok:false,msg:`Compte les intervalles entre 0 et ${nom}, pas les traits. Le trait 0 ne compte pas.`};
-      if(egal(N,D,q,p)) return {ok:false,msg:"Le numérateur et le dénominateur sont inversés. Le dénominateur compte les intervalles d’une unité."};
-      return {ok:false};
+      const a=lireNombre("r1"),b=lireNombre("r2");if(!a||!b)return null;
+      if(!qestEntier(b))return{ok:false,msg:"L’exposant est un entier."};
+      const v=b.n>=0?qmul(a,qint(10**b.n)):qdiv(a,qint(10**(-b.n)));
+      const bonFormat=qnum(a)>=1&&qnum(a)<10;
+      if(qeq(v,val)&&bonFormat)return{ok:true};
+      if(qeq(v,val))return{ok:false,msg:"L’égalité est juste, mais en écriture scientifique le premier facteur est compris entre 1 et 10 (10 exclu) : un seul chiffre non nul avant la virgule."};
+      if(qeq(a,mant)&&b.n===-e)return{ok:false,msg:"Attention au signe de l’exposant : un nombre plus petit que 1 a un exposant négatif, un nombre plus grand que 10 un exposant positif."};
+      if(qeq(a,mant))return{ok:false,msg:"Compte de combien de rangs la virgule se déplace."};
+      return{ok:false};
     },
-    methode:`${droiteGraduee(unites, q, p, nom, {etiquettes, methode:true})}
-      ${reperage}
-      <p>Chaque intervalle représente ${fr(1,q)}. Le point ${nom} est à ${p} ${p===1?"intervalle":"intervalles"} de 0.</p>
-      <div class="ligne">${nom} a pour abscisse ${fr(p,q)}${p>q&&r>0?` = ${e} + ${fr(r,q)}`:""}${rd!==q?` = ${fr(rn,rd)}`:""}.</div>
-      ${rd!==q?"<p>Simplification facultative.</p>":""}`};
+    methode:`<p>On place la virgule après le premier chiffre non nul : ${nb(mant)}. On compte de combien de rangs elle s’est déplacée : ${Math.abs(e)} rang${Math.abs(e)>1?"s":""} vers la ${e>=0?"gauche":"droite"}, donc l’exposant est ${nb(qint(e))}.</p><div class="ligne">${dec} = <b>${nb(mant)} × 10<sup>${nb(qint(e))}</sup></b></div>`,
+    essai:{saisie:[nbtxt(mant),String(e)],pieges:[{saisie:[nbtxt(qmul(mant,qint(10))),String(e-1)]},...(e!==0?[{saisie:[nbtxt(mant),String(-e)]}]:[])]}};
 }
 
-function qRanger(){
-  const triplets=[[2,3,4],[3,4,6],[4,6,8],[3,6,8],[2,5,10],[4,5,10],[3,4,12],[6,8,12],[2,3,8],[3,5,6]];
-  let choisi;
-  for(let essai=0;essai<60;essai++){
-    const ds=[...choix(triplets)];
-    for(let i=ds.length-1;i>0;i--){const j=alea(0,i);[ds[i],ds[j]]=[ds[j],ds[i]];}
-    const ns=ds.map(d=>choix(numerateursPropres(d)));
-    const L=ds.reduce((m,d)=>ppcm(m,d),1);
-    const v=ns.map((n,i)=>n*L/ds[i]);
-    if(new Set(v).size<3) continue;
-    const ordre=[0,1,2].sort((i,j)=>v[i]-v[j]);
-    const parNumerateurs=[0,1,2].sort((i,j)=>ns[i]-ns[j]||v[i]-v[j]).join();
-    const parDenominateurs=[0,1,2].sort((i,j)=>ds[j]-ds[i]||v[i]-v[j]).join();
-    choisi={ds,ns,L,v,ordre};
-    if(ordre.join()!==parNumerateurs&&ordre.join()!==parDenominateurs) break;
-  }
-  const {ds,ns,L,v,ordre}=choisi;
-  const noms=["A","B","C"];
-  const frac=i=>fr(ns[i],ds[i]);
-  const menu=(id,rang)=>`<select id="${id}" aria-label="${rang} fraction" data-manque="Choisis une lettre dans chaque case."><option value="">…</option>${noms.map(n=>`<option>${n}</option>`).join("")}</select>`;
-  const lettres=ordre.map(i=>noms[i]);
-  const conv=i=>ds[i]===L?fr(ns[i],ds[i]):`${fr(ns[i],ds[i])} = ${fr(v[i],L)}`;
-  return {theme:"Comparer des fractions",reponse:`${ordre.map(frac).join(" &lt; ")}`,
-    html:`<p class="consigne">Ranger les trois fractions dans l’ordre croissant.</p>
-      <div class="fractions-nommees">${noms.map((n,i)=>`<span><b>${n}</b> = ${frac(i)}</span>`).join("")}</div>
-      <div class="ligne">${menu("r1","première")} &lt; ${menu("r2","deuxième")} &lt; ${menu("r3","troisième")}</div>`,
+function ecrireDecimal(mStr,e){ // "6.02", -7 → "0,000 000 602"
+  const chiffres=mStr.replace(".","");let pos=1+e;
+  let ent,dec;
+  if(pos<=0){ent="0";dec="0".repeat(-pos)+chiffres;}
+  else if(pos>=chiffres.length){ent=chiffres+"0".repeat(pos-chiffres.length);dec="";}
+  else{ent=chiffres.slice(0,pos);dec=chiffres.slice(pos);}
+  dec=dec.replace(/0+$/,"");
+  const g=t=>t.replace(/\B(?=(\d{3})+(?!\d))/g,"\u202f");
+  const gd=t=>t.replace(/(\d{3})(?=\d)/g,"$1\u202f");
+  return g(ent)+(dec?","+gd(dec):"");
+}
+
+// ---------- 4. Développer ----------
+function qDevelopper(niveau=1){
+  let src;
+  const a=nz(-7,7),b=nz(-7,7),c=alea(2,5),d=nz(-6,6),k=nz(-6,6);
+  const s=n=>n<0?`-${-n}`:`+${n}`;
+  if(niveau===0) src=choix([`${k}(x${s(b)})`,`${alea(2,5)}(${alea(2,5)}x${s(b)})`,`x(x${s(b)})`]);
+  else if(niveau===1) src=choix([`(x${s(a)})(x${s(b)})`,`(${c}x${s(a)})(x${s(b)})`,`(x${s(a)})(${c}x${s(d)})`]);
+  else src=choix([`(x${s(a)})^2`,`(x${s(a)})(x${s(-a)})`,`(${c}x${s(a)})^2`,`${k}(x${s(a)})-(x${s(b)})(x${s(d)})`,`(x${s(a)})(x${s(b)})-x^2`]);
+  src=src.replace(/^1\(/,"(").replace(/^-1\(/,"-(");
+  const p=P(src);const cible=ecrirePoly(p);
+  const pieges=[];
+  const sq=src.match(/^\((\d*)x([+-]\d+)\)\^2$/);
+  if(sq){const cc=sq[1]?Number(sq[1]):1,aa=Number(sq[2]);pieges.push({src:`${cc*cc}x^2${aa*aa>=0?"+":""}${aa*aa}`,msg:`(a + b)² ≠ a² + b² : il manque le double produit 2 × ${cc===1?"x":cc+"x"} × ${aa<0?`(${aa})`:aa}.`});}
+  if(/^\(x[+-]\d+\)\(x[+-]\d+\)$/.test(src)){const [,u,v]=src.match(/^\(x([+-]\d+)\)\(x([+-]\d+)\)$/).map(Number);pieges.push({src:`x^2${u*v>=0?"+":""}${u*v}`,msg:"Chaque terme de la première parenthèse multiplie chaque terme de la seconde : il y a quatre produits."});}
+  if(/^-?\d+\(.*\)-\(/.test(src)){const [g,dd]=src.split(/-(?=\(x)/);pieges.push({src:ecrirePoly(padd(P(g),P(dd.replace(/^\((.*)\)\((.*)\)$/,"($1)*($2)")),1)).replace(/^$/,"0")+"",msg:"Le signe − devant le produit change le signe de tous les termes du développement."});}
+  return {theme:"Développer",reponse:m(cible),
+    html:`<p class="consigne">Développer et réduire.</p><div class="ligne">${m(src)} = </div><div class="ligne">${champExpr("r1","forme développée réduite",{lettres:"x",touches:["x","²","(",")","−"]})}</div>`,
     corriger(){
-      const rep=["r1","r2","r3"].map(id=>document.getElementById(id).value);
-      if(rep.some(x=>!x)) return null;
-      if(new Set(rep).size<3) return {ok:false,msg:"Chaque lettre doit apparaître une seule fois."};
-      if(rep.join()===lettres.join()) return {ok:true};
-      if(rep.join()===[...lettres].reverse().join()) return {ok:false,msg:"C’est l’ordre décroissant. L’ordre croissant va de la plus petite à la plus grande."};
-      const parNum=[0,1,2].sort((i,j)=>ns[i]-ns[j]).map(i=>noms[i]).join();
-      if(rep.join()===parNum) return {ok:false,msg:"Ranger les numérateurs ne suffit pas : les parts n’ont pas la même taille. Écris d’abord les trois fractions avec le même dénominateur."};
-      return {ok:false};
+      const r=lireExpr("r1");if(!r)return null;
+      if(peq(r.p,p))return analyseReduite(r.a).reduite?{ok:true}:{ok:false,msg:"C’est égal, mais pas encore développé et réduit."};
+      for(const q of pieges)if(peq(r.p,P(q.src)))return{ok:false,msg:q.msg};
+      return{ok:false,msg:"Contrôle en remplaçant x par une valeur simple, par exemple 1, dans l’expression de départ et dans ta réponse."};
     },
-    methode:`<p>Écrire les trois fractions avec le dénominateur ${L}, multiple commun de ${ds[0]}, ${ds[1]} et ${ds[2]}.</p>
-      <div class="ligne">${[0,1,2].map(i=>`<b>${noms[i]}</b>&nbsp;: ${conv(i)}`).join(" &nbsp; ")}</div>
-      <p>On range les numérateurs ${ordre.map(i=>v[i]).join(" &lt; ")}.</p>
-      <div class="ligne">${ordre.map(frac).join(" &lt; ")}, soit ${lettres.join(" &lt; ")}.</div>`};
+    methode:`<p>${/\)\(|\^2/.test(src)?"Double distributivité : (a + b)(c + d) = ac + ad + bc + bd.":"Distributivité : k(a + b) = ka + kb."}${/\^2/.test(src)?" Un carré s’écrit comme un produit : (a + b)² = (a + b)(a + b).":""}</p>
+      <div class="ligne">${m(src)} = <b>${m(cible)}</b></div><p>Contrôle avec x = 1 : ${nb(pval(p,{x:qint(1)}))} des deux côtés.</p>`,
+    essai:{saisie:[cible],pieges:pieges.filter(q=>!peq(P(q.src),p)).map(q=>({saisie:[q.src]}))}};
 }
 
-function qComparer(niveau = 1){
-  if (niveau === 2 && hasard() < 0.5) return qRanger();
-  let a,b,c,d;
-  if (niveau === 0) {
-    b = d = alea(3,8);
-    a = alea(1,b-1);
-    c = alea(1,d-1);
-  } else {
-    [b,d] = choix(niveau === 1 ? denominateursMultiples : denominateursNonMultiples);
-    const commun = pgcd(b,d);
-    if (commun > 1 && hasard() < 0.2) {
-      const n = alea(1,commun-1);
-      a = n*b/commun;
-      c = n*d/commun;
-    } else {
-      const possibles = numerateursPropres(b).flatMap(n => numerateursPropres(d)
-        .filter(m => {
-          const ecart = Math.abs(n*d-m*b) / commun;
-          return ecart > 0 && (niveau === 1 || ecart <= 3);
-        }).map(m => [n,m]));
-      [a,c] = choix(possibles);
-    }
-  }
-  if(hasard()<0.5){[a,b,c,d]=[c,d,a,b];}
-  const L=ppcm(b,d);const A=a*L/b,C=c*L/d;
-  const rep=A<C?"<":A>C?">":"=";
-  const conv=(n,m)=>m===L?fr(n,m):`${fr(n,m)} = ${fr(n*L/m,L)}`;
-  return {theme:"Comparer des fractions",reponse:`${fr(a,b)} ${rep.replace("<","&lt;").replace(">","&gt;")} ${fr(c,d)}`,
-    html:`<p class="consigne">Choisir le bon signe.</p>
-      <div class="ligne">${fr(a,b)} <select id="r1" aria-label="signe"><option value="">…</option><option>&lt;</option><option>=</option><option>&gt;</option></select> ${fr(c,d)}</div>`,
-    corriger(){const v=document.getElementById("r1").value;if(!v)return null;
-      if(v===rep)return {ok:true};
-      if(rep!=="="&&((a<c&&v==="<")||(a>c&&v===">"))&&b!==d)return {ok:false,msg:"Comparer les numérateurs ne suffit pas quand les dénominateurs sont différents : écris d'abord les deux fractions avec le même dénominateur."};
-      return {ok:false};},
-    methode:`${schemaDeuxFractions(a,b,c,d)}
-      ${b===d?'<p>Les dénominateurs sont égaux. On compare les numérateurs.</p>':
-        `<p>Écrire les deux fractions avec le dénominateur ${L}.</p>
-        <div class="ligne">${conv(a,b)} &nbsp;et&nbsp; ${conv(c,d)}</div>` }
-      <p>On compare ${A} et ${C} : ${fr(a,b)} ${rep.replace("<","&lt;").replace(">","&gt;")} ${fr(c,d)}.</p>`};
-}
-
-function qEntier(niveau = 1){
-  const [minimumD,maximumD] = [[2,5],[3,8],[6,12]][niveau];
-  const [minimumEntier,maximumEntier] = [[1,2],[2,5],[4,9]][niveau];
-  const q=alea(minimumD,maximumD),e=alea(minimumEntier,maximumEntier);
-  const r=niveau===2 ? choix([1,q-1]) : alea(1,q-1);
-  const p=e*q+r;
-  const schema = e + 1 <= 4 && (e + 1) * q <= 24
-    ? `<figure class="schema-fractions">
-        <figcaption>Les hachures couvrent ${e} ${e === 1 ? "unité entière" : "unités entières"} et ${r} ${r === 1 ? "part" : "parts"} sur ${q} dans l’unité suivante.</figcaption>
-        ${bandeFraction(p,q,{unites:e+1})}
-      </figure>`
-    : "";
-  return {theme:"Somme d'un entier et d'une fraction inférieure à 1",reponse:`${e} + ${fr(r,q)}`,
-    html:`<p class="consigne">Écrire sous la forme de la somme d'un entier et d'une fraction positive strictement inférieure à 1.</p>
-      <div class="ligne">${fr(p,q)} = ${champ("rE","entier")} + ${frChamp("rN","rD")}</div>`,
-    corriger(){const E=lire("rE"),N=lire("rN"),D=lire("rD");if([E,N,D].some(isNaN)||D===0)return null;
-      if(N===0)return {ok:false,msg:"La fraction doit être positive : son numérateur ne peut pas être 0 ici."};
-      if(N>=D)return {ok:false,msg:"La fraction doit être strictement inférieure à 1 : son numérateur doit être plus petit que son dénominateur."};
-      if(E===e&&egal(N,D,r,q))return {ok:true};
-      return {ok:false};},
-    methode:`${schema}<div class="ligne">${p} = ${e} × ${q} + ${r}, donc ${fr(p,q)} = ${fr(`${e} × ${q}`,q)} + ${fr(r,q)} = ${e} + ${fr(r,q)}.</div>
-      <p>On vérifie que ${fr(r,q)} est inférieure à 1 : ${r} &lt; ${q}.</p>`};
-}
-
-function qCalcul(niveau = 1){
-  if (niveau < 2 || hasard() < 0.3) {
-    const meme = alea(3,9);
-    const couplesLarges = [...denominateursNonMultiples,[4,7],[5,8],[5,9],[8,10]];
-    let [b,d] = niveau === 0 ? [meme,meme] : choix(niveau === 1 ? denominateursMultiples : couplesLarges);
-    let a=choix(numerateursPremiersAvec(b)),c=choix(numerateursPremiersAvec(d));
-    if(hasard()<0.5)[a,b,c,d]=[c,d,a,b];
-    const op=hasard()<0.5?"+":"−";
-    if(op==="−"&&a*d<=c*b)[a,b,c,d]=[c,d,a,b];
-    const L=ppcm(b,d),A=a*L/b,C=c*L/d,R=op==="+"?A+C:A-C;
-    const [rn,rd]=irreductible(R,L);
-    const conv=(n,m)=>m===L?fr(n,m):fr(`${n} × ${L/m}`,`${m} × ${L/m}`);
-    const schema = schemaCalculDeuxFractions(a,b,c,d,L,op);
-    return {theme:"Additionner ou soustraire des fractions",reponse:fr(rn,rd),
-      html:`<p class="consigne">Calculer.</p><div class="ligne">${fr(a,b)} ${op} ${fr(c,d)} = ${frChamp("rN","rD")}</div>`,
-      corriger(){const N=lire("rN"),D=lire("rD");if(isNaN(N)||isNaN(D)||D===0)return null;
-        if(egal(N,D,R,L))return (N===rn&&D===rd)?{ok:true}:{ok:true,msg:`Tu peux encore simplifier : ${fr(N,D)} = ${fr(rn,rd)} (facultatif).`};
-        const s=op==="+"?[a+c,b+d]:[a-c,b-d];
-        if (s[1]>0&&s[0]>=0&&egal(N,D,s[0],s[1])) {
-          const indice = b===d ? "Ils sont déjà égaux. Garde le dénominateur commun." : "Écris d’abord les fractions avec le même dénominateur.";
-          return {ok:false,msg:`Ta réponse correspond à un calcul terme à terme sur les numérateurs et les dénominateurs. ${indice}`};
-        }
-        if(egal(N,D,a*c,b*d))return {ok:false,msg:"Ce résultat correspond à un produit. Ici, on additionne ou on soustrait."};
-        const signe=op==="+"?1:-1;
-        const numerateursSansConversion=[a+signe*c,A+signe*c,a+signe*C];
-        if(N>0&&b!==d&&numerateursSansConversion.some(n=>n>0&&egal(N,D,n,L))) {
-          return {ok:false,msg:`Pour obtenir ${L} parts par unité, vérifie le numérateur de chaque fraction dont tu changes le dénominateur. Multiplie ses deux termes par le même nombre.`};
-        }
-        return {ok:false};},
-      methode:`${schema}<div class="ligne">${fr(a,b)} ${op} ${fr(c,d)}
-        ${b===d?"":`= ${conv(a,b)} ${op} ${conv(c,d)} = ${fr(A,L)} ${op} ${fr(C,L)}`} = ${fr(R,L)}</div>
-        <p>${b===d?`Les dénominateurs sont déjà égaux. On garde le dénominateur ${L}.`:`${L} est un multiple commun de ${b} et ${d}.`}</p>
-        ${rd!==L?`<p>Simplification facultative. ${fr(R,L)} = ${fr(rn,rd)}.</p>`:""}`};
-  }
-  // trois termes : x/b + y/d − z/f
-  let [b,d,f] = choix([[2,3,4],[3,4,6],[6,8,12],[3,5,10],[3,4,9],[4,6,9],[4,5,10],[6,9,12],[5,6,10]]);
-  if (hasard() < 0.5) [b,d] = [d,b];
-  const L=ppcm(ppcm(b,d),f);
-  const a=choix(numerateursPremiersAvec(b)),c=choix(numerateursPremiersAvec(d));
-  const A=a*L/b,C=c*L/d;
-  const e=choix(numerateursPremiersAvec(f).filter(n => n*L/f < A+C));
-  const R=A+C-e*L/f;
-  const [rn,rd]=irreductible(R,L);
-  const conv=(n,m)=>m===L?fr(n,m):fr(`${n} × ${L/m}`,`${m} × ${L/m}`);
-  return {theme:"Additionner ou soustraire des fractions",reponse:fr(rn,rd),
-    html:`<p class="consigne">Calculer.</p><div class="ligne">${fr(a,b)} + ${fr(c,d)} − ${fr(e,f)} = ${frChamp("rN","rD")}</div>`,
-    corriger(){const N=lire("rN"),D=lire("rD");if(isNaN(N)||isNaN(D)||D===0)return null;
-      if(egal(N,D,R,L))return (N===rn&&D===rd)?{ok:true}:{ok:true,msg:`Tu peux encore simplifier : ${fr(N,D)} = ${fr(rn,rd)} (facultatif).`};
-      const numerateurs = a+c-e;
-      const denominateurs = b+d-f;
-      const calculTermeATerme = numerateurs >= 0 && denominateurs > 0 && egal(N,D,numerateurs,denominateurs);
-      if(calculTermeATerme||(N===numerateurs&&D===L))return {ok:false,msg:"Commence par écrire les trois fractions avec le même dénominateur, en multipliant chaque numérateur par le même nombre que son dénominateur."};
-      return {ok:false};},
-    methode:`<div class="ligne">${conv(a,b)} + ${conv(c,d)} − ${conv(e,f)}</div>
-      <div class="ligne">= ${fr(a*L/b,L)} + ${fr(c*L/d,L)} − ${fr(e*L/f,L)} = ${fr(R,L)}</div>
-      <p>${L} est un multiple commun de ${b}, ${d} et ${f}.</p>
-      ${rd!==L?`<p>Simplification facultative. ${fr(R,L)} = ${fr(rn,rd)}.</p>`:""}`};
-}
-
-function qPartie(niveau = 1){
-  const b=niveau===0 ? alea(3,5) : alea(niveau===2?6:4,10);
-  const a=niveau===0 ? choix(numerateursPremiersAvec(b).filter(n => n<=2)) : choix(numerateursPremiersAvec(b).filter(n => n>1));
-  const q=alea(2,niveau===0?6:12),N=b*q;
-  const reste=niveau===2;
-  const nombreDeParts=reste?b-a:a;
-  const unite=choix(["billes","€","élèves","km","minutes"]);
-  const quantite = nombre => `${nombre}&nbsp;${unite}`;
-  const classeValeur = unite.length > 2 ? "valeur-part valeur-part-longue" : "valeur-part";
-  const etiquette = `<span class="${classeValeur}">${quantite(q)}</span>`;
-  const nom=parts[b];
-  const enonce=reste
-    ? `On retire les ${fr(a,b)} de ${quantite(N)}. Calcule la quantité restante.`
-    : `Calculer ${fr(a,b)} de ${quantite(N)}.`;
-  const decompte=reste ? `Il reste ${b} − ${a} = ${nombreDeParts} ${nombreDeParts===1?"part":"parts"}.` : "";
-  const calculFinal=nombreDeParts===1 ? "" :
-    `<p>${nombreDeParts} ${pluriel(nombreDeParts,nom)} valent ${nombreDeParts} × ${quantite(q)} = ${quantite(nombreDeParts*q)}.</p>`;
-  return {theme:"Fraction d'un nombre",reponse:quantite(nombreDeParts*q),
-    html:`<p class="consigne">${enonce}</p><div class="ligne">${champ("r1","résultat")} ${unite}</div>`,
-    corriger(){
-      const x=lire("r1");
-      if(isNaN(x))return null;
-      if(x===nombreDeParts*q)return {ok:true};
-      if(reste&&x===a*q)return {ok:false,msg:"Tu as trouvé la quantité retirée. Calcule maintenant ce qui reste."};
-      if(x===q)return {ok:false,msg:`Tu as trouvé une seule part, un ${nom}. Il en faut ${nombreDeParts}.`};
-      if(egal(x,N,b,a))return {ok:false,msg:"Commence par diviser la quantité totale par le dénominateur pour trouver une part. Multiplie ensuite par le nombre de parts demandé."};
-      return {ok:false};
-    },
-    methode:`<figure class="schema-fractions">
-        <figcaption>${b} parts égales de ${quantite(q)} chacune. ${nombreDeParts===1?"La part hachurée représente":"Les "+nombreDeParts+" parts hachurées représentent"} la quantité cherchée.</figcaption>
-        ${bandeFraction(nombreDeParts,b,{etiquette})}
-      </figure>
-      <p>Un ${nom} de ${quantite(N)} vaut ${quantite(q)}, car ${b} × ${quantite(q)} = ${quantite(N)}.</p>
-      ${decompte ? `<p>${decompte}</p>` : ""}${calculFinal}`};
-}
-
-function qQuotient(niveau = 1){
-  const [aMin,aMax,bMax] = [[2,6,10],[3,12,20],[6,15,30]][niveau];
-  const a = alea(aMin,aMax);
-  const possibles = Array.from({length:bMax}, (_,i)=>i+1).filter(b => b % a !== 0);
-  const b = choix(possibles);
-  const avant = niveau === 2 && hasard() < 0.5;
-  const [rn,rd] = irreductible(b,a);
-  const egalite = champ => avant ? `${champ} × ${a} = ${b}` : `${a} × ${champ} = ${b}`;
-  return {theme:"Quotient de deux entiers",reponse:fr(b,a),
-    html:`<p class="consigne">Compléter par une fraction.</p>
-      <div class="ligne">${egalite(frChamp("rN","rD"))}</div>`,
-    corriger(){
-      const N=lire("rN"),D=lire("rD");
-      if(isNaN(N)||isNaN(D)||D===0) return null;
-      if(egal(N,D,b,a)) return (N===b&&D===a)||(N===rn&&D===rd)?{ok:true}:{ok:true,msg:`Ta fraction est égale à ${fr(b,a)}.`};
-      if(egal(N,D,a,b)) return {ok:false,msg:`Le numérateur et le dénominateur sont inversés. Le nombre cherché est le quotient de ${b} par ${a}.`};
-      if(b>a&&egal(N,D,b-a,1)) return {ok:false,msg:"On cherche le nombre par lequel multiplier, pas une différence."};
-      return {ok:false,msg:`Vérifie : ${a} × ${fr(N,D)} = ${fr(a*N,D)}, qui n’est pas égal à ${b}.`};
-    },
-    methode:`<p>Le nombre qui, multiplié par ${a}, donne ${b} est le quotient de ${b} par ${a}. Il s’écrit ${fr(b,a)}.</p>
-      <div class="ligne">${egalite(fr(b,a))}</div>
-      <p>C’est la définition du quotient : ${fr(b,a)} multiplié par ${a} donne ${b}.</p>
-      ${rd!==a?`<p>Simplification facultative. ${fr(b,a)} = ${fr(rn,rd)}.</p>`:""}`};
-}
-
-// ---------- problèmes (séquence 06 : § 1 proportions, § 3 comparer, § 4 additionner et soustraire) ----------
-// Sept types d'énoncés. Aucun produit ni quotient de deux fractions : ils ne sont pas au programme de 5e.
-const typesProbleme=["complement","resteQuantite","ecart","objectif","proportion","comparerProportions","depassement"];
-const titresProbleme={
-  complement:"Problème : la part qui reste",
-  resteQuantite:"Problème : fraction, puis quantité",
-  ecart:"Problème : comparer, puis calculer l’écart",
-  objectif:"Problème : atteindre un objectif",
-  proportion:"Problème : proportion et pourcentage",
-  comparerProportions:"Problème : comparer deux proportions",
-  depassement:"Problème : plus d’une unité"
-};
-const pistesProbleme={
-  complement:"Additionne d’abord les fractions avec un dénominateur commun. Le tout vaut 1 : calcule ensuite ce qui manque pour arriver à 1.",
-  resteQuantite:"Calcule d’abord la fraction qui reste. Cherche ensuite combien vaut une part de la quantité totale, puis multiplie par le nombre de parts qui restent.",
-  ecart:"Écris les deux fractions avec le même dénominateur. Tu peux alors les comparer, puis soustraire la plus petite de la plus grande.",
-  objectif:"Écris les fractions avec le même dénominateur. Ce qui reste à faire avant l’objectif est une soustraction : l’objectif moins ce qui est déjà fait.",
-  proportion:"Une proportion s’écrit partie sur tout. Pour le pourcentage, écris une fraction égale de dénominateur 100.",
-  comparerProportions:"Écris les deux proportions avec le même dénominateur, puis compare les numérateurs.",
-  depassement:"Additionne d’abord les deux fractions avec un dénominateur commun. Cherche ensuite combien d’unités entières contient le résultat."
-};
-const tripletsProbleme=[[2,3,12],[3,4,6],[4,6,12],[2,5,10],[3,6,8],[2,6,8],[4,6,8],[3,4,12],[3,8,12]];
-const listeEt=t=>t.length<2?t.join(""):t.slice(0,-1).join(", ")+" et "+t[t.length-1];
-const listeOu=t=>t.length<2?t.join(""):t.slice(0,-1).join(", ")+" ou "+t[t.length-1];
-const melanger=t=>{for(let i=t.length-1;i>0;i--){const j=Math.floor(hasard()*(i+1));[t[i],t[j]]=[t[j],t[i]];}return t;};
-// Espaces insécables avant ? ! ; et : (le texte des énoncés, méthodes et messages est du HTML).
-const typoProbleme=t=>typeof t==="string"?t.replace(/ ([?!;])/g,"&#8239;$1").replace(/ :/g,"&nbsp;:"):t;
-const menuProbleme=(id,label,options)=>`<select id="${id}" aria-label="${label}" data-manque="Choisis une réponse dans le menu."><option value="">…</option>${options.map(o=>`<option>${o}</option>`).join("")}</select>`;
-// Écriture d'une fraction avec le dénominateur L, en montrant le facteur.
-const versDenominateur=(n,m,L)=>m===L?fr(n,m):fr(`${n} × ${L/m}`,`${m} × ${L/m}`);
-const noteSimplification=(n,d)=>{const [p,q]=irreductible(n,d);return q!==d?`<p>Simplification facultative : ${fr(n,d)} = ${fr(p,q)}.</p>`:"";};
-// Deux dénominateurs selon le niveau : égaux (Bases), multiples (Entraînement), non multiples (Défi).
-function denominateursProbleme(niveau,minimum=3,maximum=9){
-  if(niveau===0){const m=alea(minimum,maximum);return [m,m];}
-  let [b,d]=choix(niveau===1?denominateursMultiples:denominateursNonMultiples);
-  if(hasard()<0.5)[b,d]=[d,b];
-  return [b,d];
-}
-// Toutes les façons de choisir un numérateur par dénominateur (fractions irréductibles < 1).
-function combinaisons(ds,filtre){
-  const L=ds.reduce(ppcm);
-  let res=[[]];
-  for(const d of ds) res=res.flatMap(c=>numerateursPremiersAvec(d).map(n=>[...c,n]));
-  return res.filter(ns=>filtre(ns.map((n,i)=>n*L/ds[i]),L,ns));
-}
-
-// 1. Deux ou trois parts d'un tout : la part qui reste.
-const contextesComplement=[
-  {debut:"Dans une classe, ",parts:["des élèves viennent à pied","viennent à vélo","viennent en bus"],fin:"Les autres viennent en voiture.",
-   q1:n=>`Quelle fraction des élèves vient ${listeOu(["à pied","à vélo","en bus"].slice(0,n))} ?`,q2:"Quelle fraction des élèves vient en voiture ?"},
-  {debut:"Dans un jardin, ",parts:["de la surface est plantée de légumes","de fleurs","d’arbres fruitiers"],fin:"Le reste est en pelouse.",
-   q1:n=>`Quelle fraction de la surface est occupée par ${listeEt(["les légumes","les fleurs","les arbres fruitiers"].slice(0,n))} ?`,q2:"Quelle fraction de la surface est en pelouse ?"},
-  {debut:"Emma reçoit son argent de poche. Elle en dépense ",parts:["en livres","en sorties","en cadeaux"],fin:"Elle met le reste de côté.",
-   q1:()=>"Quelle fraction de son argent de poche dépense-t-elle ?",q2:"Quelle fraction de son argent de poche met-elle de côté ?"},
-  {debut:"Dans un club, chaque adhérent pratique un seul sport : ",parts:["des adhérents font du football","du basket","du handball"],fin:"Les autres font de la natation.",
-   q1:n=>`Quelle fraction des adhérents fait ${listeOu(["du football","du basket","du handball"].slice(0,n))} ?`,q2:"Quelle fraction des adhérents fait de la natation ?"},
-  {debut:"Léa lit un roman. Elle en lit ",parts:["lundi","mardi","mercredi"],fin:"Elle lira la suite plus tard.",
-   q1:n=>`Quelle fraction du roman a-t-elle lue en ${n===2?"deux":"trois"} jours ?`,q2:"Quelle fraction du roman lui reste-t-il à lire ?"}
-];
-function pbComplement(niveau){
-  let ds;
-  if(niveau===2&&hasard()<0.4) ds=melanger([...choix(tripletsProbleme)]);
-  else ds=denominateursProbleme(niveau);
-  const possibles=combinaisons(ds,(Ns,L)=>Ns.reduce((x,y)=>x+y)<L);
-  if(!possibles.length) return null;
-  const ns=choix(possibles), L=ds.reduce(ppcm);
-  const Ns=ns.map((n,i)=>n*L/ds[i]), S=Ns.reduce((x,y)=>x+y), R=L-S;
-  const ctx=choix(contextesComplement), k=ds.length;
-  const fs=ns.map((n,i)=>fr(n,ds[i]));
-  const enonce=ctx.debut+listeEt(fs.map((f,i)=>`${f} ${ctx.parts[i]}`))+". "+ctx.fin;
-  const memeDenominateur=ds.every(d=>d===ds[0]);
-  const sn=ns.reduce((x,y)=>x+y), sd=ds.reduce((x,y)=>x+y);
-  const calcul1=`${fs.join(" + ")} ${memeDenominateur?"":`= ${ns.map((n,i)=>versDenominateur(n,ds[i],L)).join(" + ")} = ${Ns.map(N=>fr(N,L)).join(" + ")}`} = ${fr(S,L)}`;
-  return {reponse:`<span>1. ${fr(S,L)}</span> <span>2. ${fr(R,L)}</span>`,
-    html:`<p class="consigne">${enonce}</p>
-      <div class="ligne ligne-probleme">1. ${ctx.q1(k)} &nbsp;${frChamp("rN","rD"," de la question 1")}</div>
-      <div class="ligne ligne-probleme">2. ${ctx.q2} &nbsp;${frChamp("sN","sD"," de la question 2")}</div>`,
-    corriger(){
-      const N=lire("rN"),D=lire("rD"),M=lire("sN"),E=lire("sD");
-      if([N,D,M,E].some(isNaN)||D===0||E===0) return null;
-      const ok1=egal(N,D,S,L), ok2=egal(M,E,R,L);
-      if(ok1&&ok2) return {ok:true};
-      if(ok1) return {ok:false,msg:`Question 1 juste. Pour la question 2, le tout vaut 1, c’est-à-dire ${fr(L,L)} : calcule ce qui manque pour y arriver.`};
-      const termeATerme=egal(N,D,sn,sd);
-      const indice1=termeATerme
-        ?`En question 1, ta réponse correspond à ${fr(ns.join(" + "),ds.join(" + "))}. On n’additionne jamais les dénominateurs : ${memeDenominateur?`les parts ont déjà la même taille, garde le dénominateur ${L}.`:"écris d’abord les fractions avec le même dénominateur."}`
-        :"";
-      if(ok2) return {ok:false,msg:"Question 2 juste. "+(indice1||"Revois l’addition de la question 1.")};
-      const suite=N<=D&&egal(M,E,D-N,D);
-      const indice2=suite?"En question 2, le complément à 1 est correct à partir de ta réponse 1. Reprends l’addition de la question 1."
-        :`En question 2, retire de 1 = ${fr(L,L)} la fraction trouvée en question 1.`;
-      return {ok:false,msg:[indice1,indice2].filter(Boolean).join("<br>")||pistesProbleme.complement};
-    },
-    essai:{saisie:[S,L,R,L].map(String),pieges:[
-      {saisie:[sn,sd,sd-sn,sd].map(String),msg:"dénominateurs"},
-      ...(S!==R?[{saisie:[S,L,S,L].map(String),msg:"Question 1 juste"}]:[])]},
-    methode:`${k===2?schemaCalculDeuxFractions(ns[0],ds[0],ns[1],ds[1],L,"+",true):""}
-      <div class="ligne">1. ${calcul1}</div>
-      ${noteSimplification(S,L)}
-      <p>2. Le tout vaut 1, soit ${fr(L,L)}.</p>
-      <div class="ligne">${fr(L,L)} − ${fr(S,L)} = ${fr(R,L)}</div>
-      ${noteSimplification(R,L)}`};
-}
-
-// 2. Deux parts d'une quantité : la fraction qui reste, puis la quantité qui reste.
-const contextesQuantite=[
-  {min:6,max:30,unite:"km",enonce:(N,f)=>`Sarah fait une randonnée de ${N}&nbsp;km. Elle parcourt ${f[0]} du trajet le matin et ${f[1]} l’après-midi.`,
-   q1:"Quelle fraction du trajet lui reste-t-il à parcourir ?",q2:"Quelle distance lui reste-t-il à parcourir ?",
-   fait:"à la distance déjà parcourue",faitFraction:"la fraction du trajet déjà parcourue"},
-  {min:60,max:240,unite:"pages",enonce:(N,f)=>`Un livre compte ${N} pages. Hugo en lit ${f[0]} le samedi et ${f[1]} le dimanche.`,
-   q1:"Quelle fraction du livre lui reste-t-il à lire ?",q2:"Combien de pages lui reste-t-il à lire ?",
-   fait:"au nombre de pages déjà lues",faitFraction:"la fraction du livre déjà lue"},
-  {min:120,max:720,unite:"€",enonce:(N,f)=>`Pour un voyage, une famille dispose de ${N}&nbsp;€. Le transport coûte ${f[0]} de cette somme et l’hébergement ${f[1]}.`,
-   q1:"Quelle fraction de la somme reste-t-il pour les autres dépenses ?",q2:"Quelle somme reste-t-il pour les autres dépenses ?",
-   fait:"à la somme déjà dépensée",faitFraction:"la fraction de la somme déjà dépensée"},
-  {min:48,max:180,unite:"élèves",enonce:(N,f)=>`Un collège compte ${N} élèves de 5e. Parmi eux, ${f[0]} étudient l’allemand et ${f[1]} l’espagnol. Les autres étudient l’italien.`,
-   q1:"Quelle fraction des élèves de 5e étudie l’italien ?",q2:"Combien d’élèves de 5e étudient l’italien ?",
-   fait:"au nombre d’élèves qui étudient l’allemand ou l’espagnol",faitFraction:"la fraction des élèves qui étudient l’allemand ou l’espagnol"}
-];
-function pbResteQuantite(niveau){
-  const ds=denominateursProbleme(niveau,3,8);
-  const possibles=combinaisons(ds,(Ns,L)=>Ns[0]+Ns[1]<L);
-  if(!possibles.length) return null;
-  const [a,c]=choix(possibles), [b,d]=ds, L=ppcm(b,d);
-  const A=a*L/b, C=c*L/d, S=A+C, R=L-S;
-  const ctx=choix(contextesQuantite);
-  const facteurs=Array.from({length:Math.floor(ctx.max/L)},(_,i)=>i+1).filter(k=>k*L>=ctx.min);
-  if(!facteurs.length) return null;
-  const k=choix(facteurs), N=k*L, reste=R*k;
-  const u=ctx.unite, avecUnite=x=>u==="pages"||u==="élèves"?`${x} ${u}`:`${x}&nbsp;${u}`;
-  const fs=[fr(a,b),fr(c,d)];
-  return {reponse:`<span>1. ${fr(R,L)}</span> <span>2. ${avecUnite(reste)}</span>`,
-    html:`<p class="consigne">${ctx.enonce(N,fs)}</p>
-      <div class="ligne ligne-probleme">1. ${ctx.q1} &nbsp;${frChamp("rN","rD"," de la question 1")}</div>
-      <div class="ligne ligne-probleme">2. ${ctx.q2} &nbsp;${champ("sQ","réponse de la question 2")} ${u}</div>`,
-    corriger(){
-      const N1=lire("rN"),D1=lire("rD"),x=lire("sQ");
-      if([N1,D1,x].some(isNaN)||D1===0) return null;
-      const ok1=egal(N1,D1,R,L), ok2=x===reste;
-      if(ok1&&ok2) return {ok:true};
-      const msgs=[];
-      if(!ok1){
-        if(egal(N1,D1,S,L)) msgs.push(`En question 1, ${fr(N1,D1)} est ${ctx.faitFraction}. La question demande ce qui reste : calcule ${fr(L,L)} − ${fr(S,L)}.`);
-        else if(b!==d&&(egal(N1,D1,a+c,b+d)||egal(N1,D1,(b+d)-(a+c),b+d))) msgs.push("En question 1, on n’additionne jamais les dénominateurs : écris d’abord les fractions avec le même dénominateur.");
-        else msgs.push("En question 1, additionne d’abord les deux fractions, puis calcule ce qui manque pour arriver à 1.");
-      }
-      if(!ok2){
-        if(x===S*k) msgs.push(`En question 2, ta réponse (${avecUnite(x)}) correspond ${ctx.fait}. On demande ce qui reste.`);
-        else if(x===k) msgs.push(`En question 2, ${avecUnite(k)} est une seule part : ${fr(1,L)} de ${avecUnite(N)}. Il reste ${R} parts.`);
-        else if(!ok1&&N1<D1&&(N*N1)%D1===0&&x===N*N1/D1) msgs.push("La question 2 est juste à partir de ta réponse 1. Reprends la question 1.");
-        else msgs.push(`En question 2, cherche d’abord combien vaut une part de ${avecUnite(N)}, puis multiplie par le nombre de parts qui restent.`);
-      }
-      if(ok1) msgs.unshift("Question 1 juste.");
-      if(ok2) msgs.unshift("Question 2 juste.");
-      return {ok:false,msg:msgs.join("<br>")};
-    },
-    essai:{saisie:[R,L,reste].map(String),pieges:[
-      ...(S!==R?[{saisie:[S,L,S*k].map(String),msg:"ce qui reste"}]:[]),
-      ...(R!==1?[{saisie:[R,L,k].map(String),msg:"une seule part"}]:[])]},
-    methode:`${schemaCalculDeuxFractions(a,b,c,d,L,"+",true)}
-      <div class="ligne">1. ${fs[0]} + ${fs[1]} ${b===d?"":`= ${fr(A,L)} + ${fr(C,L)}`} = ${fr(S,L)}</div>
-      <div class="ligne">${fr(L,L)} − ${fr(S,L)} = ${fr(R,L)}</div>
-      ${noteSimplification(R,L)}
-      <p>2. Une part, c’est-à-dire ${fr(1,L)} de ${avecUnite(N)}, vaut ${avecUnite(k)}, car ${L} × ${k} = ${N}.</p>
-      <p>${R===1?`Il reste une part : ${avecUnite(k)}.`:`Il reste ${R} parts : ${R} × ${k} = ${avecUnite(reste)}.`}</p>`};
-}
-
-// 3. Comparer deux fractions d'un même tout, puis calculer l'écart.
-const contextesEcart=[
-  {noms:["Inès","Tom"],enonce:f=>`Inès et Tom lisent le même roman. Inès en a lu ${f[0]} et Tom ${f[1]}.`,q1:"Qui en a lu la plus grande partie ?"},
-  {noms:["L’équipe A","L’équipe B"],enonce:f=>`Deux équipes repeignent chacune un mur de même taille. L’équipe A a repeint ${f[0]} de son mur, l’équipe B ${f[1]} du sien.`,q1:"Quelle équipe a repeint la plus grande partie de son mur ?"},
-  {noms:["Le réservoir 1","Le réservoir 2"],enonce:f=>`Deux réservoirs identiques contiennent de l’eau. Le réservoir 1 est rempli à ${f[0]} de sa capacité, le réservoir 2 à ${f[1]} de sa capacité.`,q1:"Quel réservoir contient le plus d’eau ?"},
-  {noms:["Lina","Hugo"],enonce:f=>`Lina et Hugo courent sur le même parcours. Lina en a déjà couru ${f[0]} et Hugo ${f[1]}.`,q1:"Qui a couru la plus grande partie du parcours ?"}
-];
-function pbEcart(niveau){
-  const ds=denominateursProbleme(niveau,5,9);
-  const tous=combinaisons(ds,Ns=>Ns[0]!==Ns[1]);
-  if(!tous.length) return null;
-  // Piège fréquent : la plus grande fraction n'a pas le plus grand numérateur.
-  const pieges=tous.filter(([a,c])=>ds[0]!==ds[1]&&(a-c)*(a*ds[1]-c*ds[0])<0);
-  const [a,c]=pieges.length&&hasard()<0.6?choix(pieges):choix(tous);
-  const [b,d]=ds, L=ppcm(b,d), A=a*L/b, C=c*L/d;
-  const ctx=choix(contextesEcart);
-  const premierGagne=A>C, gagnant=ctx.noms[premierGagne?0:1], perdant=ctx.noms[premierGagne?1:0];
-  const ecart=Math.abs(A-C);
-  const [gn,gd,gN]=premierGagne?[a,b,A]:[c,d,C], [pn,pd,pN]=premierGagne?[c,d,C]:[a,b,A];
-  const fs=[fr(a,b),fr(c,d)];
-  return {reponse:`<span>1. ${gagnant}</span> <span>2. ${fr(ecart,L)}</span>`,
-    html:`<p class="consigne">${ctx.enonce(fs)}</p>
-      <div class="ligne ligne-probleme">1. ${ctx.q1} &nbsp;${menuProbleme("rC","réponse de la question 1",ctx.noms)}</div>
-      <div class="ligne ligne-probleme">2. Calculer l’écart : la plus grande fraction moins la plus petite. &nbsp;${frChamp("rN","rD"," de la question 2")}</div>`,
-    corriger(){
-      const v=document.getElementById("rC").value, N=lire("rN"), D=lire("rD");
-      if(isNaN(N)||isNaN(D)||D===0) return null;
-      const ok1=v===gagnant, ok2=egal(N,D,ecart,L);
-      if(ok1&&ok2) return {ok:true};
-      const msgs=[];
-      if(!ok1){
-        const parNumerateurs=b!==d&&a!==c&&v===ctx.noms[a>c?0:1];
-        msgs.push(parNumerateurs
-          ?"En question 1, comparer les numérateurs ne suffit pas quand les dénominateurs sont différents. Écris d’abord les deux fractions avec le même dénominateur."
-          :b===d?"En question 1, les deux fractions ont le même dénominateur : compare leurs numérateurs."
-          :`En question 1, écris les deux fractions avec le dénominateur ${L}, puis compare les numérateurs.`);
-      }
-      if(!ok2){
-        if(b!==d&&a!==c&&egal(N,D,Math.abs(a-c),Math.abs(b-d))) msgs.push("En question 2, on ne soustrait jamais les dénominateurs : écris d’abord les deux fractions avec le même dénominateur.");
-        else if(egal(N,D,A+C,L)) msgs.push("En question 2, l’écart se calcule par une soustraction : la plus grande fraction moins la plus petite.");
-        else msgs.push(b===d?`En question 2, garde le dénominateur ${L} et soustrais les numérateurs.`
-          :`En question 2, écris les deux fractions avec le dénominateur ${L}, puis soustrais les numérateurs.`);
-      }
-      if(ok1) msgs.unshift("Question 1 juste.");
-      if(ok2) msgs.unshift("Question 2 juste.");
-      return {ok:false,msg:msgs.join("<br>")};
-    },
-    essai:{saisie:[gagnant,String(ecart),String(L)],pieges:[
-      {saisie:[perdant,String(ecart),String(L)],msg:"question 1"},
-      {saisie:[gagnant,String(A+C),String(L)],msg:"soustraction"}]},
-    methode:`${b===d?`<p>1. Les deux fractions ont le même dénominateur ${L} : on compare les numérateurs.</p>`
-      :`<p>1. On écrit les deux fractions avec le dénominateur ${L}.</p>
-      <div class="ligne">${b===L?fs[0]:`${versDenominateur(a,b,L)} = ${fr(A,L)}`} &nbsp;et&nbsp; ${d===L?fs[1]:`${versDenominateur(c,d,L)} = ${fr(C,L)}`}</div>`}
-      <p>${gN} &gt; ${pN}, donc ${fr(gn,gd)} &gt; ${fr(pn,pd)} : réponse «&#8239;${gagnant}&#8239;».</p>
-      ${schemaCalculDeuxFractions(gn,gd,pn,pd,L,"−")}
-      <div class="ligne">2. ${fr(gn,gd)} − ${fr(pn,pd)} ${b===d?"":`= ${fr(gN,L)} − ${fr(pN,L)}`} = ${fr(ecart,L)}</div>
-      ${noteSimplification(ecart,L)}`};
-}
-
-// 4. Déjà fait, objectif : ce qu'il reste à faire avant l'objectif, puis après.
-const contextesObjectif=[
-  {enonce:f=>`Malik prépare un exposé. Il en a déjà rédigé ${f[0]}. Il veut en avoir rédigé ${f[1]} avant mercredi.`,
-   q1:"Quelle fraction de l’exposé doit-il encore rédiger avant mercredi ?",q2:"Quelle fraction de l’exposé lui restera-t-il ensuite à rédiger ?"},
-  {enonce:f=>`Une cuve d’eau est remplie à ${f[0]} de sa capacité. On veut la remplir jusqu’à ${f[1]} de sa capacité.`,
-   q1:"Quelle fraction de la capacité faut-il ajouter ?",q2:"Quelle fraction de la capacité restera ensuite vide ?"},
-  {enonce:f=>`Pour un voyage scolaire, Jade a déjà économisé ${f[0]} de la somme demandée. Elle veut en avoir économisé ${f[1]} avant les vacances.`,
-   q1:"Quelle fraction de la somme doit-elle encore économiser avant les vacances ?",q2:"Quelle fraction de la somme lui manquera-t-il ensuite ?"},
-  {enonce:f=>`Une classe peint une fresque. Elle en a déjà peint ${f[0]}. Elle veut en avoir peint ${f[1]} à la fin de la semaine.`,
-   q1:"Quelle fraction de la fresque doit-elle encore peindre cette semaine ?",q2:"Quelle fraction de la fresque restera-t-il ensuite à peindre ?"}
-];
-function pbObjectif(niveau){
-  const ds=denominateursProbleme(niveau,5,9);
-  const possibles=combinaisons(ds,(Ns,L)=>Ns[0]<Ns[1]&&Ns[1]<L);
-  if(!possibles.length) return null;
-  const [a,c]=choix(possibles), [b,d]=ds, L=ppcm(b,d), A=a*L/b, C=c*L/d;
-  const ctx=choix(contextesObjectif), fs=[fr(a,b),fr(c,d)];
-  const R1=C-A, R2=L-C;
-  return {reponse:`<span>1. ${fr(R1,L)}</span> <span>2. ${fr(R2,L)}</span>`,
-    html:`<p class="consigne">${ctx.enonce(fs)}</p>
-      <div class="ligne ligne-probleme">1. ${ctx.q1} &nbsp;${frChamp("rN","rD"," de la question 1")}</div>
-      <div class="ligne ligne-probleme">2. ${ctx.q2} &nbsp;${frChamp("sN","sD"," de la question 2")}</div>`,
-    corriger(){
-      const N=lire("rN"),D=lire("rD"),M=lire("sN"),E=lire("sD");
-      if([N,D,M,E].some(isNaN)||D===0||E===0) return null;
-      const ok1=egal(N,D,R1,L), ok2=egal(M,E,R2,L);
-      if(ok1&&ok2) return {ok:true};
-      const msgs=[];
-      if(!ok1){
-        if(egal(N,D,A+C,L)) msgs.push(`En question 1, on cherche ce qui manque pour passer de ${fs[0]} à ${fs[1]} : c’est une soustraction.`);
-        else if(egal(N,D,L-A,L)) msgs.push(`En question 1, tu as calculé tout ce qui reste à faire. L’objectif s’arrête à ${fs[1]}.`);
-        else if(b!==d&&c!==a&&egal(N,D,Math.abs(c-a),Math.abs(d-b))) msgs.push("En question 1, on ne soustrait jamais les dénominateurs : écris d’abord les deux fractions avec le même dénominateur.");
-        else msgs.push(`En question 1, écris ${fs[0]} et ${fs[1]} avec le même dénominateur, puis soustrais.`);
-      }
-      if(!ok2) msgs.push(egal(M,E,L-A,L)||egal(M,E,L-R1,L)
-        ?`En question 2, pars de l’objectif : une fois ${fs[1]} atteint, il manque ce qui sépare ${fs[1]} de 1.`
-        :`En question 2, le tout vaut 1, soit ${fr(L,L)} : calcule ce qui manque à ${fs[1]} pour arriver à 1.`);
-      if(ok1) msgs.unshift("Question 1 juste.");
-      if(ok2) msgs.unshift("Question 2 juste.");
-      return {ok:false,msg:msgs.join("<br>")};
-    },
-    essai:{saisie:[R1,L,R2,L].map(String),pieges:[
-      {saisie:[A+C,L,R2,L].map(String),msg:"soustraction"},
-      ...(L-A!==A+C?[{saisie:[L-A,L,R2,L].map(String),msg:"tout ce qui reste"}]:[])]},
-    methode:`${schemaCalculDeuxFractions(c,d,a,b,L,"−")}
-      <div class="ligne">1. ${fs[1]} − ${fs[0]} ${b===d?"":`= ${fr(C,L)} − ${fr(A,L)}`} = ${fr(R1,L)}</div>
-      ${noteSimplification(R1,L)}
-      <p>2. Une fois l’objectif atteint, il manque ce qui sépare ${fs[1]} du tout, 1 = ${fr(L,L)}.</p>
-      <div class="ligne">${fr(L,L)} − ${fr(C,L)} = ${fr(R2,L)}</div>
-      ${noteSimplification(R2,L)}`};
-}
-
-// 5. Une proportion : fraction, puis pourcentage.
-const contextesProportion=[
-  {min:20,max:32,enonce:(k,N)=>`Dans une classe de ${N} élèves, ${k} sont demi-pensionnaires.`,objet:"d’élèves demi-pensionnaires dans la classe",autresDe:"d’externes"},
-  {min:20,max:300,enonce:(k,N)=>`Lors d’un sondage, ${k} des ${N} personnes interrogées préfèrent venir en ville à vélo.`,objet:"de personnes qui préfèrent le vélo",autresDe:"des autres personnes"},
-  {min:12,max:80,enonce:(k,N)=>`Un club de judo compte ${N} adhérents, dont ${k} filles.`,objet:"de filles dans le club",autresDe:"de garçons"},
-  {min:10,max:40,enonce:(k,N)=>`Un sentier de randonnée mesure ${N}&nbsp;km, dont ${k}&nbsp;km en montée.`,objet:"de montée sur ce sentier",autresDe:"de kilomètres sans montée"}
-];
-function pbProportion(niveau){
-  const ctx=choix(contextesProportion);
-  const candidats=[];
-  for(let N=ctx.min;N<=ctx.max;N++){
-    const diviseCent=100%N===0;
-    if(niveau===0&&!diviseCent) continue;
-    if(niveau===1&&N>60) continue;
-    if(niveau===2&&(diviseCent||N%100===0)) continue;
-    for(let k=2;k<N;k++){ // au moins 2 : « 1 sont… » serait faux
-      const [p,q]=irreductible(k,N);
-      if(100%q!==0||q===1) continue;
-      if(niveau===1&&diviseCent&&hasard()<0.5) continue; // Entraînement : surtout des fractions à simplifier
-      candidats.push([k,N,p,q]);
-    }
-  }
-  if(!candidats.length) return null;
-  const [k,N,p,q]=choix(candidats), pourcentage=p*100/q;
-  return {reponse:`<span>1. ${fr(k,N)}${q!==N?` = ${fr(p,q)}`:""}</span> <span>2. ${pourcentage}&nbsp;%</span>`,
-    html:`<p class="consigne">${ctx.enonce(k,N)}</p>
-      <div class="ligne ligne-probleme">1. Écrire la proportion ${ctx.objet} sous forme d’une fraction. &nbsp;${frChamp("rN","rD"," de la question 1")}</div>
-      <div class="ligne ligne-probleme">2. Écrire cette proportion sous forme d’un pourcentage. &nbsp;${champ("sQ","pourcentage de la question 2")}&nbsp;%</div>`,
-    corriger(){
-      const N1=lire("rN"),D1=lire("rD"),x=lire("sQ");
-      if([N1,D1,x].some(isNaN)||D1===0) return null;
-      const ok1=egal(N1,D1,k,N), ok2=x===pourcentage;
-      if(ok1&&ok2) return (N1===p&&D1===q)||(N1===k&&D1===N)?{ok:true}:{ok:true,msg:`Ta fraction est égale à ${fr(k,N)}.`};
-      const msgs=[];
-      if(!ok1){
-        if(egal(N1,D1,N,k)) msgs.push(`En question 1, le numérateur et le dénominateur sont inversés : on écrit la partie (${k}) sur le tout (${N}).`);
-        else if(egal(N1,D1,k,N-k)) msgs.push(`En question 1, le dénominateur est le total, ${N}, et non le nombre ${ctx.autresDe}.`);
-        else msgs.push(`En question 1, écris la partie sur le tout : ${k} sur ${N}.`);
-      }
-      if(!ok2){
-        if(x===k&&k!==pourcentage) msgs.push("En question 2, un pourcentage est une fraction de dénominateur 100. Écris d’abord la proportion avec le dénominateur 100.");
-        else if(x===100-pourcentage) msgs.push(`En question 2, ${x}&nbsp;% est la proportion ${ctx.autresDe}.`);
-        else if(!ok1&&D1>0&&(100*N1)%D1===0&&x===100*N1/D1) msgs.push("La question 2 est juste à partir de ta réponse 1. Reprends la question 1.");
-        else msgs.push(`En question 2, simplifie la fraction si besoin, puis écris une fraction égale de dénominateur 100.`);
-      }
-      if(ok1) msgs.unshift("Question 1 juste.");
-      if(ok2) msgs.unshift("Question 2 juste.");
-      return {ok:false,msg:msgs.join("<br>")};
-    },
-    essai:{saisie:[k,N,pourcentage].map(String),pieges:[
-      {saisie:[N,k,pourcentage].map(String),msg:"inversés"},
-      ...(k!==pourcentage?[{saisie:[k,N,k].map(String),msg:"dénominateur 100"}]:[])]},
-    methode:`<p>1. La proportion s’écrit partie sur tout : ${fr(k,N)}.</p>
-      ${q!==N?`<div class="ligne">${fr(k,N)} = ${fr(`${p} × ${N/q}`,`${q} × ${N/q}`)} = ${fr(p,q)}</div>`:""}
-      <div class="ligne">2. ${fr(p,q)} = ${q===100?fr(p,q):fr(`${p} × ${100/q}`,`${q} × ${100/q}`)} = ${fr(pourcentage,100)} = ${pourcentage}&nbsp;%</div>`};
-}
-
-// 6. Deux proportions de totaux différents : laquelle est la plus grande ?
-// minimum : plus petit total réaliste pour le contexte.
-const contextesComparaison=[
-  {minimum:20,noms:["La 5e A","La 5e B"],de:["de la 5e A","de la 5e B"],
-   enonce:(kA,NA,kB,NB)=>`La 5e A compte ${NA} élèves, dont ${kA} externes. La 5e B compte ${NB} élèves, dont ${kB} externes.`,
-   q:"Dans quelle classe la proportion d’externes est-elle la plus grande ?",quoi:"d’externes"},
-  {minimum:4,noms:["Noa","Sami"],de:["de Noa","de Sami"],
-   enonce:(kA,NA,kB,NB)=>`Au tir à l’arc, Noa a atteint le centre de la cible ${kA} fois sur ${NA} tirs. Sami l’a atteint ${kB} fois sur ${NB} tirs.`,
-   q:"Qui a la plus grande proportion de tirs au centre ?",quoi:"de tirs au centre"},
-  {minimum:8,noms:["Le club A","Le club B"],de:["du club A","du club B"],
-   enonce:(kA,NA,kB,NB)=>`Au club A, ${kA} des ${NA} adhérents ont participé au tournoi. Au club B, ${kB} des ${NB} adhérents y ont participé.`,
-   q:"Dans quel club la proportion de participants est-elle la plus grande ?",quoi:"de participants"},
-  {minimum:4,noms:["Le sachet 1","Le sachet 2"],de:["du sachet 1","du sachet 2"],
-   enonce:(kA,NA,kB,NB)=>`Le sachet 1 contient ${NA} bonbons, dont ${kA} à la fraise. Le sachet 2 contient ${NB} bonbons, dont ${kB} à la fraise.`,
-   q:"Dans quel sachet la proportion de bonbons à la fraise est-elle la plus grande ?",quoi:"de bonbons à la fraise"}
-];
-// Entraînement : dénominateur commun donné, au plus 36. Défi : totaux à simplifier ; après simplification,
-// le dénominateur commun reste au plus 24.
-const totauxEntrainement=[[8,12],[10,15],[12,18],[6,10],[9,12],[6,9],[4,6],[6,8],[4,10],[6,15]];
-const totauxDefi=[[24,30],[18,24],[16,20],[21,28],[24,36],[15,25],[27,36],[30,45],[28,35],[32,40],[18,30],[20,32],[25,40]];
-const egalesProportions="Proportions égales";
-function pbComparerProportions(niveau){
-  let NA,NB;
-  if(niveau===0){NA=alea(4,12);NB=NA*choix([2,3]);if(NB>30) return null;}
-  else [NA,NB]=choix(niveau===1?totauxEntrainement:totauxDefi);
-  if(hasard()<0.5)[NA,NB]=[NB,NA];
-  const D=ppcm(NA,NB);
-  const commun=(kA,kB)=>{const [,qA]=irreductible(kA,NA),[,qB]=irreductible(kB,NB);return ppcm(qA,qB);};
-  const egales=[],pieges=[],autres=[];
-  for(let kA=2;kA<NA;kA++) for(let kB=2;kB<NB;kB++){ // au moins 2 : « 1 externes » serait faux
-    if(niveau===2&&commun(kA,kB)>24) continue;
-    const diff=kA*NB-kB*NA;
-    if(diff===0) egales.push([kA,kB]);
-    else if((kA-kB)*diff<0) pieges.push([kA,kB]);
-    else autres.push([kA,kB]);
-  }
-  const tirage=hasard();
-  const pool=niveau>0&&egales.length&&tirage<0.15?egales:pieges.length&&tirage<0.65?pieges:autres;
-  if(!pool.length) return null;
-  const [kA,kB]=choix(pool);
-  const contextes=contextesComparaison.filter(c=>Math.min(NA,NB)>=c.minimum);
-  if(!contextes.length) return null;
-  const ctx=choix(contextes);
-  const XA=kA*D/NA, XB=kB*D/NB;
-  const indiceGagnant=XA===XB?-1:XA>XB?0:1;
-  const attendu=indiceGagnant<0?egalesProportions:ctx.noms[indiceGagnant];
-  const options=[...ctx.noms,egalesProportions];
-  // Méthode et réponse de référence : simplifier d'abord quand c'est utile, puis le plus petit dénominateur commun.
-  const [pA,qA]=irreductible(kA,NA),[pB,qB]=irreductible(kB,NB), M=ppcm(qA,qB);
-  const simplifie=niveau===2&&M<D;
-  const [YA,YB,Z]=simplifie?[pA*M/qA,pB*M/qB,M]:[XA,XB,D];
-  // Bases : le plus grand des deux totaux sert de dénominateur commun ; une seule fraction à transformer.
-  const aConvertir=NA<NB?0:1;
-  const egalite=(contenu)=>`<span class="egalite">${contenu}</span>`;
-  let ligne1, saisie;
+// ---------- 5. Factoriser ----------
+function qFactoriser(niveau=1){
+  let depart,cible,pieges=[];
+  const k=alea(2,9),a=alea(1,9),b=alea(2,9);
   if(niveau===0){
-    const [k0,N0]=aConvertir===0?[kA,NA]:[kB,NB];
-    ligne1=`1. Compléter : ${egalite(`${fr(k0,N0)} = ${fr(champ("rN","numérateur de la question 1"),D,true)}`)}`;
-    saisie=[String(k0*D/N0)];
+    const v=choix(["num","x","x2"]);
+    if(v==="num"){depart=`${k*b}x+${k*a}`;cible=`${k}(${b}x+${a})`;if(pgcd(b,a)>1){const g=pgcd(b,a);cible=`${k*g}(${b/g}x+${a/g})`;}}
+    if(v==="x"){depart=`x^2+${a}x`;cible=`x(x+${a})`;pieges.push({src:`x(x+${a}x)`,msg:"Divise chaque terme par le facteur commun x."});}
+    if(v==="x2"){depart=`${k}x^2-${k*a}x`;cible=`${k}x(x-${a})`;}
   } else if(niveau===1){
-    ligne1=`1. Compléter : ${egalite(`${fr(kA,NA)} = ${fr(champ("rN","premier numérateur"),D,true)}`)} et ${egalite(`${fr(kB,NB)} = ${fr(champ("sN","second numérateur"),D,true)}`)}`;
-    saisie=[String(XA),String(XB)];
+    const v=choix(["diff","diff2","commun"]);
+    if(v==="diff"){depart=`x^2-${a*a}`;cible=`(x-${a})(x+${a})`;pieges.push({src:`(x-${a})^2`,msg:`(x − ${a})² = x² − ${2*a}x + ${a*a} : ce n’est pas la même expression. Utilise a² − b² = (a − b)(a + b).`});}
+    if(v==="diff2"){depart=`${b*b}x^2-${a*a}`;cible=`(${b}x-${a})(${b}x+${a})`;}
+    if(v==="commun"){depart=`(x+${a})(x+${b})+${k}(x+${a})`;cible=`(x+${a})(x+${b+k})`;}
   } else {
-    ligne1=`1. Écrire les deux proportions avec un même dénominateur : ${egalite(`${fr(kA,NA)} = ${frChamp("rN","rD"," de la première fraction")}`)} et ${egalite(`${fr(kB,NB)} = ${frChamp("sN","sD"," de la seconde fraction")}`)}`;
-    saisie=[YA,Z,YB,Z].map(String);
+    const v=choix(["commun2","diff3","carre"]);
+    if(v==="commun2"){depart=`(x+${a})^2+(x+${a})(x-${b})`;cible=`(x+${a})(2x+${a-b})`.replace("+-","-").replace("+0)",")");}
+    if(v==="diff3"){depart=`(x+${a})^2-${b*b}`;cible=`(x+${a-b})(x+${a+b})`.replace("+-","-").replace("+0)",")");}
+    if(v==="carre"){depart=`x^2+${2*a}x+${a*a}`;cible=`(x+${a})^2`;}
   }
-  const plusGrandNombre=kA===kB?null:ctx.noms[kA>kB?0:1];
-  const ecrire=(k,Nt,p,q)=>simplifie
-    ?(q===Nt&&q===M?`${fr(k,Nt)} a déjà le dénominateur ${M}.`:`${fr(k,Nt)}${q!==Nt?` = ${fr(p,q)}`:""}${q!==M?` = ${versDenominateur(p,q,M)} = ${fr(p*M/q,M)}`:""}`)
-    :Nt===D?`${fr(k,Nt)} a déjà le dénominateur ${D}.`:`${fr(k,Nt)} = ${versDenominateur(k,Nt,D)} = ${fr(k*D/Nt,D)}`;
-  return {reponse:`<span>${attendu}</span>`,
-    html:`<p class="consigne">${ctx.enonce(kA,NA,kB,NB)}</p>
-      ${niveau===0?`<p class="consigne">On écrit les deux proportions avec le dénominateur ${D}. La proportion ${ctx.de[1-aConvertir]}, ${aConvertir===0?fr(kB,NB):fr(kA,NA)}, a déjà ce dénominateur.</p>`:""}
-      <div class="ligne ligne-probleme">${ligne1}</div>
-      <div class="ligne ligne-probleme">2. ${ctx.q} &nbsp;${menuProbleme("rC","réponse de la question 2",options)}</div>`,
+  const p=P(depart);
+  return {theme:"Factoriser",reponse:m(cible),
+    html:`<p class="consigne">Factoriser.</p><div class="ligne">${m(depart)} = </div><div class="ligne">${champExpr("r1","forme factorisée",{lettres:"x",touches:["x","²","(",")","−"]})}</div>`,
     corriger(){
-      const v=document.getElementById("rC").value;
-      let ok1, msg1="", numerateursEgaux=false;
-      if(niveau===0){
-        const x=lire("rN"); if(isNaN(x)) return null;
-        const [k0,N0]=aConvertir===0?[kA,NA]:[kB,NB];
-        ok1=x*N0===k0*D;
-        if(!ok1) msg1=`En question 1, pour passer du dénominateur ${N0} au dénominateur ${D}, on multiplie par ${D/N0}. Fais de même avec le numérateur.`;
-      } else if(niveau===1){
-        const x=lire("rN"),y=lire("sN"); if(isNaN(x)||isNaN(y)) return null;
-        ok1=x*NA===kA*D&&y*NB===kB*D;
-        if(!ok1) msg1=`En question 1, multiplie le numérateur par le même nombre que le dénominateur pour arriver à ${D}.`;
-      } else {
-        const x=lire("rN"),dx=lire("rD"),y=lire("sN"),dy=lire("sD");
-        if([x,dx,y,dy].some(isNaN)||dx===0||dy===0) return null;
-        ok1=dx===dy&&egal(x,dx,kA,NA)&&egal(y,dy,kB,NB);
-        if(!ok1) msg1=dx!==dy?"En question 1, les deux fractions doivent avoir le même dénominateur."
-          :"En question 1, chaque fraction écrite doit être égale à la proportion de départ : multiplie (ou divise) son numérateur et son dénominateur par le même nombre.";
-      }
-      numerateursEgaux=XA===XB;
-      const ok2=v===attendu;
-      if(ok1&&ok2) return {ok:true};
-      const msgs=[];
-      if(!ok1) msgs.push(msg1);
-      if(!ok2){
-        if(v===plusGrandNombre&&attendu!==plusGrandNombre) msgs.push(`En question 2, le plus grand nombre ${ctx.quoi} ne suffit pas : les totaux ne sont pas les mêmes. Compare les proportions écrites avec le même dénominateur.`);
-        else if(ok1&&numerateursEgaux) msgs.push("En question 2, tes deux fractions de même dénominateur ont le même numérateur : les proportions sont égales.");
-        else if(ok1) msgs.push("En question 2, compare les numérateurs de tes deux fractions de même dénominateur : la plus grande fraction correspond à la plus grande proportion.");
-        else msgs.push("En question 2, compare les deux fractions une fois écrites avec le même dénominateur.");
-      }
-      if(ok1) msgs.unshift("Question 1 juste.");
-      if(ok2) msgs.unshift("Question 2 juste.");
-      return {ok:false,msg:msgs.join("<br>")};
+      const r=lireExpr("r1");if(!r)return null;
+      const produit=analyseProduit(r.a)||(r.a.k==="pow"&&r.a.b.k==="par");
+      if(peq(r.p,p))return produit?{ok:true}:{ok:false,msg:"C’est égal, mais ce n’est pas un produit. Factoriser, c’est écrire l’expression sous la forme d’un produit de facteurs."};
+      for(const q of pieges)if(peq(r.p,P(q.src)))return{ok:false,msg:q.msg};
+      return{ok:false,msg:"Développe ta réponse : tu dois retrouver l’expression de départ."};
     },
-    essai:{saisie:[...saisie,attendu],pieges:[
-      ...(plusGrandNombre&&attendu!==plusGrandNombre?[{saisie:[...saisie,plusGrandNombre],msg:"ne suffit pas"}]:[]),
-      {saisie:[...saisie,options.find(o=>o!==attendu)],msg:"question 2"}]},
-    methode:`${simplifie?`<p>On simplifie d’abord, puis on prend le dénominateur commun ${M}.</p>`:`<p>On écrit les deux proportions avec le dénominateur ${D}.</p>`}
-      <div class="ligne">${ecrire(kA,NA,pA,qA)}</div>
-      <div class="ligne">${ecrire(kB,NB,pB,qB)}</div>
-      <p>${YA===YB?"Les numérateurs sont égaux : les deux proportions sont égales."
-        :`${Math.max(YA,YB)} &gt; ${Math.min(YA,YB)}, donc la plus grande proportion est celle ${ctx.de[YA>YB?0:1]}.`}</p>
-      ${plusGrandNombre&&attendu!==plusGrandNombre?`<p>Attention : le plus grand nombre ${ctx.quoi} n’indique pas la plus grande proportion, car les totaux sont différents.</p>`:""}`};
+    methode:`<p>${/\^2-\d+$|\)\^2-/.test(depart)||/^\d+x\^2-\d+$/.test(depart)?"On reconnaît une différence de deux carrés : a² − b² = (a − b)(a + b).":/x\^2\+\d+x\+\d+$/.test(depart)&&niveau===2?"On reconnaît a² + 2ab + b² = (a + b)².":"On repère le facteur commun à tous les termes, puis on le met en facteur."}</p>
+      <div class="ligne">${m(depart)} = <b>${m(cible)}</b></div><p>Contrôle : en développant ${m(cible)}, on retrouve ${m(ecrirePoly(p))}.</p>`,
+    essai:{saisie:[cible],pieges:[{saisie:[ecrirePoly(p)]},...pieges.map(q=>({saisie:[q.src]}))]}};
 }
 
-// 7. Une somme qui dépasse l'unité, écrite sous la forme entier + fraction inférieure à 1.
-// Litres et kilos : demis, quarts, cinquièmes et dixièmes seulement ; heures : demis, tiers, quarts, sixièmes, douzièmes.
-const contextesDepassement=[
-  {unite:"L",accepte:ds=>ds.every(d=>[2,4,5,10].includes(d)),enonce:f=>`Pour une recette de crêpes, Nora verse ${f[0]}&nbsp;L de lait, puis encore ${f[1]}&nbsp;L.`,q:"Quelle quantité de lait a-t-elle versée en tout ?"},
-  {unite:"h",accepte:ds=>ds.every(d=>[2,3,4,6,12].includes(d)),enonce:f=>`Ce week-end, Adam a fait ${f[0]}&nbsp;h de vélo samedi et ${f[1]}&nbsp;h dimanche.`,q:"Combien de temps a-t-il fait du vélo en tout ?"},
-  {unite:"kg",accepte:ds=>ds.every(d=>[2,4,5,10].includes(d)),enonce:f=>`Au marché, Zoé achète ${f[0]}&nbsp;kg de pommes et ${f[1]}&nbsp;kg de poires.`,q:"Quelle masse de fruits a-t-elle achetée en tout ?"},
-  {unite:"km",accepte:()=>true,enonce:f=>`Léna marche ${f[0]}&nbsp;km pour aller au collège, puis ${f[1]}&nbsp;km pour aller à la médiathèque.`,q:"Quelle distance a-t-elle parcourue en tout ?"}
-];
-function pbDepassement(niveau){
-  const ds=denominateursProbleme(niveau,3,9), [b,d]=ds, L=ppcm(b,d);
-  const impropre=niveau===2&&hasard()<0.3;
-  const numerateursA=impropre?Array.from({length:b-1},(_,i)=>b+1+i).filter(n=>pgcd(n,b)===1):numerateursPremiersAvec(b);
-  const possibles=numerateursA.flatMap(a=>numerateursPremiersAvec(d).map(c=>[a,c]))
-    .filter(([a,c])=>{const S=a*L/b+c*L/d;return S>L&&S%L!==0;});
-  if(!possibles.length) return null;
-  const [a,c]=choix(possibles), A=a*L/b, C=c*L/d, S=A+C, e=Math.floor(S/L), r=S-e*L;
-  const ctx=choix(contextesDepassement.filter(x=>x.accepte(ds)));
-  const fs=[fr(a,b),fr(c,d)], u=ctx.unite;
-  const [rn,rd]=irreductible(r,L);
-  const schema=(e+1)*L<=24?`<figure class="schema-fractions"><figcaption>Les hachures couvrent ${e} ${e===1?"unité entière":"unités entières"} et ${r} ${r===1?"part":"parts"} sur ${L} dans l’unité suivante.</figcaption>${bandeFraction(S,L,{unites:e+1})}</figure>`:"";
-  return {reponse:`(${e} + ${fr(rn,rd)})&nbsp;${u}`,
-    html:`<p class="consigne">${ctx.enonce(fs)} ${ctx.q}</p>
-      <p class="consigne">Écrire le résultat sous la forme « entier + fraction inférieure à 1 ».</p>
-      <div class="ligne">( ${champ("rE","entier")} + ${frChamp("rN","rD")} ) ${u}</div>`,
-    corriger(){
-      const E=lire("rE"),N=lire("rN"),D=lire("rD");
-      if([E,N,D].some(isNaN)||D===0) return null;
-      if(E===e&&N<D&&N>0&&egal(N,D,r,L)) return {ok:true};
-      if(N===0) return {ok:false,msg:"Le résultat n’est pas un nombre entier : la fraction ne peut pas être nulle."};
-      if(N>=D) return {ok:false,msg:"La fraction doit être strictement inférieure à 1 : son numérateur doit être plus petit que son dénominateur. Sors les unités entières."};
-      if(egal(E*D+N,D,a+c,b+d)) return {ok:false,msg:b===d
-        ?`Ton résultat correspond à la somme des numérateurs sur la somme des dénominateurs. Les deux fractions ont déjà le même dénominateur : garde ${b} et additionne les numérateurs.`
-        :"Ton résultat correspond à la somme des numérateurs sur la somme des dénominateurs. On n’additionne jamais les dénominateurs : écris d’abord les deux fractions avec le même dénominateur."};
-      if(E!==e&&egal(N,D,r,L)) return {ok:false,msg:`La fraction est juste. Compte à nouveau les unités entières : une unité vaut ${fr(L,L)}.`};
-      return {ok:false,msg:b===d
-        ?`Additionne d’abord les numérateurs en gardant le dénominateur ${b}. Cherche ensuite combien d’unités entières contient le résultat.`
-        :pistesProbleme.depassement};
-    },
-    essai:{saisie:[e,r,L].map(String),pieges:[{saisie:["0",String(S),String(L)],msg:"strictement inférieure"}]},
-    methode:`<div class="ligne">${fs[0]} + ${fs[1]} ${b===d?"":`= ${fr(A,L)} + ${fr(C,L)}`} = ${fr(S,L)}</div>
-      ${schema}
-      <div class="ligne">${S} = ${e} × ${L} + ${r}, donc ${fr(S,L)} = ${e} + ${fr(r,L)}</div>
-      <p>On vérifie que ${fr(r,L)} est inférieure à 1 : ${r} &lt; ${L}.${rd!==L?` Simplification facultative : ${fr(r,L)} = ${fr(rn,rd)}.`:""}</p>`};
-}
-
-const generateursProbleme={complement:pbComplement,resteQuantite:pbResteQuantite,ecart:pbEcart,objectif:pbObjectif,
-  proportion:pbProportion,comparerProportions:pbComparerProportions,depassement:pbDepassement};
-function qProbleme(niveau = 1, type = null){
-  const t=typesProbleme.includes(type)?type:choix(typesProbleme);
-  for(let essai=0;essai<80;essai++){
-    const q=generateursProbleme[t](niveau);
-    if(!q) continue;
-    const corriger=q.corriger;
-    return {...q,type:t,theme:titresProbleme[t],html:typoProbleme(q.html),methode:typoProbleme(q.methode),reponse:typoProbleme(q.reponse),
-      corriger(){const r=corriger();if(r?.msg) r.msg=typoProbleme(r.msg);return r;}};
+// ---------- 6. Équations ----------
+function qEquations(niveau=1){
+  if(niveau===2&&pile()){
+    // produit nul ou x² = k
+    if(pile()){
+      let a,b,c;do{a=nz(-9,9);b=nz(-9,9);c=choix([1,1,2,3]);}while(qeq(Q(a,c),qint(-b)));
+      const eq=`(${c===1?"":c}x${a<0?"+"+(-a):"-"+a})(x${b<0?"-"+(-b):"+"+b})=0`;
+      const s1=Q(a,c),s2=qint(-b);
+      return deux(`Résoudre l’équation produit nul ${m(eq)}.`,[s1,s2],`<p>Un produit est nul si, et seulement si, l’un de ses facteurs est nul.</p><div class="ligne">${m(eq.split("=")[0].match(/\(([^)]+)\)/g)[0].slice(1,-1)+"=0")} ou ${m(eq.split("=")[0].match(/\(([^)]+)\)/g)[1].slice(1,-1)+"=0")}</div><p>Solutions : <b>${nbq(s1)}</b> et <b>${nbq(s2)}</b>.</p>`);
+    }
+    const r=alea(2,12);
+    return deux(`Résoudre l’équation ${m(`x^2=${r*r}`)}.`,[qint(r),qint(-r)],`<p>Un nombre et son opposé ont le même carré : ${m(`x^2=${r*r}`)} a deux solutions.</p><p><b>${r}</b> et <b>−${r}</b>.</p>`,`N’oublie pas la solution négative : (−${r})² = ${r*r}.`);
   }
-  throw new Error(`aucun énoncé possible pour le problème ${t} au niveau ${niveau}`);
+  const x0=niveau===0?alea(-6,9):choix([alea(-9,9),Q(nz(-9,9),choix([2,3,4,5]))]);
+  const s=typeof x0==="number"?qint(x0):x0;
+  let a,b,c,d;
+  if(niveau===0){a=alea(2,9);c=0;d=null;}
+  else{do{a=nz(-8,9);c=nz(-8,9);}while(a===c);}
+  b=nz(-12,12);
+  const g=qadd(qmul(qint(a),s),qint(b));
+  let eq,rhs;
+  if(niveau===0){rhs=g;eq=`${a}x${b<0?b:"+"+b}=${nbtxt(rhs)}`;}
+  else{d=qsub(g,qmul(qint(c),s));eq=`${a===1?"":a===-1?"-":a}x${b<0?b:"+"+b}=${c===1?"":c===-1?"-":c}x${d.n<0?"-":"+"}${nbtxt(Q(Math.abs(d.n),d.d))}`;}
+  if(!qestEntier(niveau===0?rhs:d)) return qEquations(niveau);
+  const pieges=niveau===0?[{v:qdiv(qadd(rhs,qint(b)),qint(a)),msg:`Pour isoler ${a}x, on soustrait ${b} aux deux membres${b<0?" (donc on ajoute "+(-b)+")":""}.`},{v:qsub(rhs,qint(b+a)),msg:`On termine en divisant par ${a}, pas en soustrayant ${a}.`}]:[{v:Q(-s.n,s.d),msg:"Vérifie les signes en regroupant les termes en x d’un côté."}];
+  return {theme:"Équations",reponse:`x = ${nbq(s)}`,
+    html:`<p class="consigne">Résoudre l’équation.</p><div class="ligne">${m(eq)}</div><div class="ligne">${it("x")} = ${champNombre("r1","solution",{touches:["−","/"]})}</div>`,
+    corriger(){const x=lireNombre("r1");if(!x)return null;if(qeq(x,s))return{ok:true};for(const p of pieges)if(qeq(x,p.v))return{ok:false,msg:p.msg};return{ok:false,msg:"Contrôle : remplace x par ta réponse dans les deux membres."};},
+    methode:`<p>${niveau===0?"On isole le terme en x, puis on divise par son coefficient.":"On regroupe les termes en x dans un membre et les nombres dans l’autre."}</p><div class="ligne">${m(eq)}</div>
+      ${niveau===0?`<div class="ligne">⇔ ${m(`${a}x=${nbtxt(qsub(rhs,qint(b)))}`)} ⇔ ${it("x")} = ${nbq(s)}</div>`:`<div class="ligne">⇔ ${m(`${a-c===1?"":a-c===-1?"-":a-c}x=${nbtxt(qsub(d,qint(b)))}`)} ⇔ ${it("x")} = ${nbq(s)}</div>`}
+      <p>Contrôle : pour x = ${nbq(s)}, les deux membres valent ${nb(g)}.</p>`,
+    essai:{saisie:[nbtxt(s)],pieges:pieges.filter(p=>!qeq(p.v,s)).map(p=>({saisie:[nbtxt(p.v)]}))}};
+  function deux(texte,sols,methode,manque=""){
+    return {theme:"Équations",reponse:sols.map(nbq).join(" et "),
+      html:`<p class="consigne">${texte}</p><div class="ligne">Une solution : ${it("x")} = ${champNombre("r1","première solution",{touches:["−","/"]})}</div><div class="ligne">L’autre solution : ${it("x")} = ${champNombre("r2","seconde solution",{touches:["−","/"]})}</div>`,
+      corriger(){
+        const u=lireNombre("r1"),v=lireNombre("r2");if(!u||!v)return null;
+        const ok=(qeq(u,sols[0])&&qeq(v,sols[1]))||(qeq(u,sols[1])&&qeq(v,sols[0]));
+        if(ok)return{ok:true};
+        if(qeq(u,v))return{ok:false,msg:manque||"Il y a deux solutions différentes."};
+        if(sols.some(s=>qeq(s,u))||sols.some(s=>qeq(s,v)))return{ok:false,msg:manque||"Une seule de tes solutions est juste. Résous chacune des deux équations du premier degré."};
+        return{ok:false,msg:"Écris que chaque facteur est nul, puis résous chaque équation."};
+      },
+      methode,essai:{saisie:sols.map(nbtxt),pieges:[{saisie:[nbtxt(sols[0]),nbtxt(sols[0])]}]}};
+  }
 }
 
-// ---------- interface ----------
-const gens={denominateur:qDenominateur,droite:qDroite,comparer:qComparer,entier:qEntier,calcul:qCalcul,partie:qPartie,quotient:qQuotient,probleme:qProbleme};
-const nomsNiveaux=["Bases","Entraînement","Défi"];
-const nomsCoupes=["Bronze","Argent","Or"];
-const pointsParNiveau=[10,20,30];
-const secondesBonusParNiveau=[30,45,60];
-const pointsBonus=5;
-const taillePalier=5;
-const cleProgression="fractions-progression-v1";
-// Changer cette révision si une graine ne produit plus le même énoncé.
-// Révision 4 (8 décembre 2026) : seuls les problèmes changent ; une question ouverte en révision 3
-// d'un autre thème est retrouvée à l'identique.
-const revisionTirage=4;
-const jokersMaxEtoiles=3;
-const seuilSurpriseGarantie=6, chanceSurprise=1/6;
+// ---------- 7. Fonctions ----------
+function qFonctions(niveau=1){
+  const a=nz(-6,6),b=nz(-9,9);
+  const formes=niveau===0?[`${a}x${b<0?b:"+"+b}`]:niveau===1?[`${a}x${b<0?b:"+"+b}`,`x^2${b<0?b:"+"+b}`,`${alea(2,4)}x^2-${alea(1,9)}`]:[`x^2${b<0?b:"+"+b}x`,`-x^2+${alea(1,9)}`,`(x${b<0?b:"+"+b})^2`];
+  const f=choix(formes);
+  const lettre=choix(["f","g","h"]);
+  const antecedent=niveau>=1&&/^-?\d*x[+-]\d+$/.test(f)&&pile();
+  if(antecedent){
+    const x0=alea(-6,8);const y0=pval(P(f),{x:qint(x0)});
+    return {theme:"Fonctions",reponse:`${x0}`,
+      html:`<p class="consigne">${it(lettre)} est la fonction définie par ${it(lettre)}(${it("x")}) = ${m(f)}. Déterminer l’antécédent de ${nb(y0)} par ${it(lettre)}.</p><div class="ligne">Antécédent : ${champNombre("r1","antécédent",{touches:["−","/"]})}</div>`,
+      corriger(){const x=lireNombre("r1");if(!x)return null;if(qeq(x,qint(x0)))return{ok:true};if(qeq(x,pval(P(f),{x:y0})))return{ok:false,msg:`Tu as calculé l’image de ${nb(y0)}. On cherche ${it("x")} tel que ${it(lettre)}(${it("x")}) = ${nb(y0)}.`};return{ok:false,msg:`Résous l’équation ${m(`${f}=${nbtxt(y0)}`)}.`};},
+      methode:`<p>On cherche ${it("x")} tel que ${it(lettre)}(${it("x")}) = ${nb(y0)}.</p><div class="ligne">${m(`${f}=${nbtxt(y0)}`)} ⇔ ${it("x")} = <b>${x0}</b></div><p>Contrôle : ${it(lettre)}(${x0}) = ${nb(y0)}.</p>`,
+      essai:{saisie:[String(x0)],pieges:[{saisie:[nbtxt(pval(P(f),{x:y0}))]}].filter(p=>p.saisie[0]!==String(x0))}};
+  }
+  const x0=niveau===0?alea(-5,6):nz(-5,5);
+  const y0=pval(P(f),{x:qint(x0)});
+  const substitue=f.replace(/(\d)x/g,"$1*x").replace(/x/g,parS(x0));
+  const pieges=[];
+  if(/^x\^2/.test(f)&&x0<0) pieges.push({v:qadd(qint(-x0*x0),qsub(y0,qint(x0*x0))),msg:`(${x0})² = ${x0*x0} : le carré d’un nombre négatif est positif.`});
+  if(/^-x\^2/.test(f)) pieges.push({v:qadd(y0,qint(2*x0*x0)),msg:`−x² pour x = ${x0} donne −(${par(x0)})² = −${x0*x0}.`});
+  return {theme:"Fonctions",reponse:nb(y0),
+    html:`<p class="consigne">${it(lettre)} est la fonction définie par ${it(lettre)}(${it("x")}) = ${m(f)}. Calculer l’image de ${nb(qint(x0))} par ${it(lettre)}.</p><div class="ligne">${it(lettre)}(${nb(qint(x0))}) = ${champNombre("r1","image",{touches:["−"]})}</div>`,
+    corriger(){const x=lireNombre("r1");if(!x)return null;if(qeq(x,y0))return{ok:true};for(const p of pieges)if(qeq(x,p.v))return{ok:false,msg:p.msg};return{ok:false,msg:`Remplace ${it("x")} par ${par(x0)}, avec des parenthèses si le nombre est négatif.`};},
+    methode:`<div class="ligne">${it(lettre)}(${nb(qint(x0))}) = ${m(substitue)} = <b>${nb(y0)}</b></div>`,
+    essai:{saisie:[nbtxt(y0)],pieges:pieges.filter(p=>!qeq(p.v,y0)).map(p=>({saisie:[nbtxt(p.v)]}))}};
+}
+
+// ---------- 8. Pourcentages et évolutions ----------
+function qPourcentages(niveau=1){
+  const t=niveau===0?choix(["coef","appliquer"]):niveau===1?choix(["coef","taux","appliquer"]):choix(["initial","taux","successives"]);
+  const p=niveau===0?choix([10,20,25,50]):choix([5,12,15,30,35,40,8,60]);
+  const hausse=pile();
+  const k=qadd(qint(1),qdiv(qint(hausse?p:-p),qint(100)));
+  if(t==="coef") return simple(`${hausse?"Augmenter":"Diminuer"} une quantité de ${p} % revient à la multiplier par quel nombre${QM}`,k,"",`1 ${hausse?"+":"−"} ${fr(p,100)} = 1 ${hausse?"+":"−"} ${nb(D(p/100))} = <b>${nb(k)}</b>`,[{v:D(p/100),m:`${nb(D(p/100))} donne seulement le montant de la variation. On l’${hausse?"ajoute à":"enlève de"} 1.`},{v:qadd(qint(1),D((hausse?-p:p)/100)),m:"Attention au sens : une hausse donne un coefficient supérieur à 1, une baisse un coefficient inférieur à 1."}]);
+  if(t==="appliquer"){const v=qint(choix([40,60,80,120,150,200,250]));const r=qmul(v,k);return simple(`Un prix de ${nb(v)} € ${hausse?"augmente":"baisse"} de ${p} %. Quel est le nouveau prix${QM}`,r,"€",`${nb(v)} × ${nb(k)} = <b>${nb(r)}</b> €`,[{v:qmul(v,D(p/100)),m:"C’est le montant de la variation. Multiplie plutôt par le coefficient."}]);}
+  if(t==="taux"){const v=qint(choix([40,50,80,120,200,250]));const r=qmul(v,k);return simple(`Un prix passe de ${nb(v)} € à ${nb(r)} €. Quel est le taux d’évolution, en pourcentage${QM}`,qint(hausse?p:-p),"%",`${fr(nb(r),nb(v))} = ${nb(k)} = 1 ${hausse?"+":"−"} ${nb(D(p/100))} : c’est une ${hausse?"hausse":"baisse"} de ${p} %, soit <b>${hausse?"+":"−"}${p} %</b>`,[{v:qint(hausse?-p:p),m:"Attention au signe : une baisse donne un taux négatif."},{v:qsub(r,v),m:"C’est la variation en euros. Rapporte-la au prix de départ."}],["−"]);}
+  if(t==="initial"){const v=qint(choix([40,60,80,120,200,250]));const r=qmul(v,k);return simple(`Après une ${hausse?"hausse":"baisse"} de ${p} %, un article coûte ${nb(r)} €. Quel était son prix avant la ${hausse?"hausse":"baisse"}${QM}`,v,"€",`On divise par le coefficient : ${nb(r)} ÷ ${nb(k)} = <b>${nb(v)}</b> €`,[{v:qmul(r,qadd(qint(1),D((hausse?-p:p)/100))),m:`Appliquer une ${hausse?"baisse":"hausse"} de ${p} % au nouveau prix ne permet pas de revenir au prix de départ : on divise par ${nb(k)}.`}]);}
+  const v=qint(choix([100,200,50,80]));const r=qmul(qmul(v,k),qadd(qint(1),qdiv(qint(hausse?-p:p),qint(100))));
+  return simple(`Un prix de ${nb(v)} € ${hausse?"augmente":"baisse"} de ${p} %, puis ${hausse?"baisse":"augmente"} de ${p} %. Quel est le prix final${QM}`,r,"€",`${nb(v)} × ${nb(k)} × ${nb(qadd(qint(1),qdiv(qint(hausse?-p:p),qint(100))))} = <b>${nb(r)}</b> €`,[{v,m:"Les deux évolutions ne portent pas sur le même prix : on ne revient pas au prix de départ."}]);
+  function simple(texte,res,unite,calcul,pieges,touches=[]){
+    return {theme:"Pourcentages",reponse:`${nb(res)} ${unite}`,
+      html:`<p class="consigne">${texte}</p><div class="ligne">${champNombre("r1","réponse",{touches})} ${unite}</div>`,
+      corriger(){const x=lireNombre("r1");if(!x)return null;if(qeq(x,res))return{ok:true};for(const q of pieges)if(qeq(x,q.v))return{ok:false,msg:q.m};return{ok:false};},
+      methode:`<p>Augmenter de t % revient à multiplier par 1 + t/100 ; diminuer de t %, par 1 − t/100.</p><div class="ligne">${calcul}</div>`,
+      essai:{saisie:[nbtxt(res)],pieges:pieges.filter(q=>!qeq(q.v,res)).map(q=>({saisie:[nbtxt(q.v)]}))}};
+  }
+}
+
+// ---------- 9. Pythagore et Thalès ----------
+const TRIPLETS=[[3,4,5],[6,8,10],[5,12,13],[8,15,17],[9,12,15],[7,24,25],[12,16,20],[20,21,29]];
+function qGeometrie(niveau=1){
+  const t=niveau===0?"hyp":niveau===1?choix(["hyp","cote","thales"]):choix(["cote","thales","reciproque"]);
+  const [p1,p2,h]=choix(TRIPLETS);
+  const [A,B,C]=choix([["A","B","C"],["R","S","T"],["E","F","G"],["K","L","M"]]);
+  if(t==="hyp"||t==="cote"){
+    const cherche=t==="hyp"?`${B}${C}`:`${A}${C}`;
+    const res=t==="hyp"?h:p2;
+    const donnees=t==="hyp"?`${A}${B} = ${p1} cm et ${A}${C} = ${p2} cm`:`${A}${B} = ${p1} cm et ${B}${C} = ${h} cm`;
+    return {theme:"Pythagore et Thalès",reponse:`${cherche} = ${res} cm`,
+      html:`<p class="consigne">Le triangle ${A}${B}${C} est rectangle en ${A}, avec ${donnees}. Calculer ${cherche}.</p><div class="ligne">${cherche} = ${champNombre("r1","longueur")} cm</div>`,
+      corriger(){const x=lireNombre("r1");if(!x)return null;if(qeq(x,qint(res)))return{ok:true};
+        if(t==="hyp"&&qeq(x,qint(p1+p2)))return{ok:false,msg:"On n’ajoute pas les longueurs : on ajoute leurs carrés."};
+        if(t==="hyp"&&qeq(x,qint(p1*p1+p2*p2)))return{ok:false,msg:`${p1*p1+p2*p2} est ${B}${C}². Il reste à prendre la racine carrée.`};
+        if(t==="cote"&&qeq(x,qint(h*h-p1*p1)))return{ok:false,msg:`${h*h-p1*p1} est ${A}${C}². Il reste à prendre la racine carrée.`};
+        return{ok:false,msg:t==="cote"?`L’hypoténuse est ${B}${C}, le côté opposé à l’angle droit : ${A}${C}² = ${B}${C}² − ${A}${B}².`:`L’hypoténuse ${B}${C} est le côté opposé à l’angle droit : ${B}${C}² = ${A}${B}² + ${A}${C}².`};},
+      methode:`<p>Le triangle est rectangle en ${A} : d’après le théorème de Pythagore, ${B}${C}² = ${A}${B}² + ${A}${C}².</p>
+        <div class="ligne">${t==="hyp"?`${B}${C}² = ${p1}² + ${p2}² = ${p1*p1} + ${p2*p2} = ${h*h}`:`${A}${C}² = ${h}² − ${p1}² = ${h*h} − ${p1*p1} = ${p2*p2}`}</div>
+        <div class="ligne">${cherche} = √${res*res} = <b>${res}</b> cm</div>`,
+      essai:{saisie:[String(res)],pieges:[{saisie:[String(t==="hyp"?p1*p1+p2*p2:h*h-p1*p1)]}]}};
+  }
+  if(t==="reciproque"){
+    const rect=pile();const c3=rect?h:h+choix([-1,1]);
+    return {theme:"Pythagore et Thalès",reponse:rect?"oui":"non",
+      html:`<p class="consigne">Un triangle ${A}${B}${C} a pour côtés ${A}${B} = ${p1} cm, ${A}${C} = ${p2} cm et ${B}${C} = ${c3} cm. Est-il rectangle${QM}</p><div class="ligne">${menu("r1","rectangle",["oui","non"],"Choisis oui ou non.")}</div>`,
+      corriger(){const v=valeurChamp("r1");if(!v)return null;if((v==="oui")===rect)return{ok:true};return{ok:false,msg:`Compare le carré du plus grand côté, ${c3*c3}, à la somme des carrés des deux autres, ${p1*p1+p2*p2}.`};},
+      methode:`<p>Le plus grand côté est ${B}${C}. ${B}${C}² = ${c3*c3} et ${A}${B}² + ${A}${C}² = ${p1*p1} + ${p2*p2} = ${p1*p1+p2*p2}.</p><p>${rect?"Les deux résultats sont égaux : d’après la réciproque du théorème de Pythagore, le triangle est <b>rectangle</b> en "+A+".":"Les deux résultats sont différents : d’après le théorème de Pythagore (contraposée), le triangle <b>n’est pas rectangle</b>."}</p>`,
+      essai:{saisie:[rect?"oui":"non"],pieges:[{saisie:[rect?"non":"oui"]}]}};
+  }
+  // Thalès : (MN) // (BC), M sur [AB], N sur [AC]
+  const [am,ab]=choix([[2,5],[3,4],[3,5],[4,6],[2,3],[6,9],[4,10]]);const r=Q(am,ab);
+  const bc=choix([10,12,15,20,8,18].filter(x=>qestEntier(qmul(r,qint(x)))||qdecimal(qmul(r,qint(x)))));const mn=qmul(r,qint(bc));
+  return {theme:"Pythagore et Thalès",reponse:`MN = ${nb(mn)} cm`,
+    html:`<p class="consigne">Dans un triangle ABC, M est sur [AB] et N sur [AC], et les droites (MN) et (BC) sont parallèles. On sait que AM = ${am} cm, AB = ${ab} cm et BC = ${bc} cm. Calculer MN.</p><div class="ligne">MN = ${champNombre("r1","longueur MN")} cm</div>`,
+    corriger(){const x=lireNombre("r1");if(!x)return null;if(qeq(x,mn))return{ok:true};if(qeq(x,qdiv(qmul(qint(ab),qint(bc)),qint(am))))return{ok:false,msg:"Le rapport est inversé : MN est plus petit que BC, le coefficient de réduction est AM/AB."};if(qeq(x,qint(bc-(ab-am))))return{ok:false,msg:"Les longueurs ne se retranchent pas : elles sont proportionnelles."};return{ok:false};},
+    methode:`<p>Les droites (MN) et (BC) sont parallèles : d’après le théorème de Thalès, ${fr("AM","AB")} = ${fr("AN","AC")} = ${fr("MN","BC")}.</p><div class="ligne">${fr(am,ab)} = ${fr("MN",bc)}, donc MN = ${fr(`${am} × ${bc}`,ab)} = <b>${nb(mn)}</b> cm</div>`,
+    essai:{saisie:[nbtxt(mn)],pieges:[{saisie:[nbtxt(qdiv(qmul(qint(ab),qint(bc)),qint(am)))]}]}};
+}
+
+// ---------- 10. Statistiques et probabilités ----------
+function qStatProba(niveau=1){
+  const t=niveau===0?choix(["moyenne","proba","etendue"]):niveau===1?choix(["mediane","moyenne","proba"]):choix(["mediane","proba2","moyennePond"]);
+  if(t==="proba"||t==="proba2"){
+    if(t==="proba"){
+      const r=alea(2,7),v=alea(2,7),j=alea(1,6);const tot=r+v+j;const coul=choix([["rouges",r],["vertes",v],["jaunes",j]]);
+      const p=Q(coul[1],tot);
+      return pr(`Une urne contient ${r} boules rouges, ${v} boules vertes et ${j} boule${j>1?"s":""} jaune${j>1?"s":""}, indiscernables au toucher. On tire une boule au hasard. Quelle est la probabilité qu’elle soit ${coul[0].replace(/s$/,"")}${QM}`,p,`Il y a ${tot} boules, dont ${coul[1]} ${coul[1]>1?coul[0]:coul[0].replace(/s$/,"")}. Toutes ont la même chance d’être tirées.`,[{v:Q(coul[1],tot-coul[1]),m:`Le dénominateur est le nombre total de boules, ${tot}.`}],[coul[1],tot]);
+    }
+    const cas=choix([{t:"un nombre pair",f:[2,4,6]},{t:"un multiple de 3",f:[3,6]},{t:"un nombre premier",f:[2,3,5]},{t:"un nombre supérieur ou égal à 5",f:[5,6]},{t:"un diviseur de 12",f:[1,2,3,4,6]}]);
+    const p=Q(cas.f.length,6);
+    return pr(`On lance un dé équilibré à six faces. Quelle est la probabilité d’obtenir ${cas.t}${QM}`,p,`Issues favorables : ${cas.f.join(", ")}, soit ${cas.f.length} sur 6.`,[{v:Q(6-cas.f.length,6),m:"C’est la probabilité de l’événement contraire."}],[cas.f.length,6]);
+  }
+  const n=niveau===0?5:alea(6,8);
+  let serie=Array.from({length:n},()=>alea(2,20));
+  if(t==="moyenne"){const s=serie.reduce((a,b)=>a+b,0);const reste=s%n;serie[0]+=n-reste===n?0:n-reste;}
+  const s=serie.reduce((a,b)=>a+b,0);
+  const tri=[...serie].sort((a,b)=>a-b);
+  if(t==="etendue"){const e=tri[n-1]-tri[0];return st(`Voici une série de notes : ${serie.join(" ; ")}. Quelle est son étendue${QM}`,qint(e),`Étendue = plus grande valeur − plus petite valeur = ${tri[n-1]} − ${tri[0]} = <b>${e}</b>.`,[{v:qint(tri[n-1]),m:"L’étendue est un écart entre deux valeurs, pas la plus grande valeur."}]);}
+  if(t==="moyenne"){const moy=Q(s,n);return st(`Voici une série de notes : ${serie.join(" ; ")}. Quelle est sa moyenne${QM}`,moy,`On additionne toutes les valeurs, puis on divise par l’effectif : ${s} ÷ ${n} = <b>${nb(moy)}</b>.`,[{v:qint(s),m:`C’est la somme. Divise-la par l’effectif, ${n}.`},{v:Q(tri[Math.floor(n/2)]*(n%2?1:1),1),m:"C’est une valeur centrale, pas la moyenne."}]);}
+  if(t==="mediane"){
+    const med=n%2?qint(tri[(n-1)/2]):Q(tri[n/2-1]+tri[n/2],2);
+    return st(`Voici une série de valeurs : ${serie.join(" ; ")}. Quelle est sa médiane${QM}`,med,`On range les valeurs : ${tri.join(" ; ")}. ${n%2?`L’effectif ${n} est impair : la médiane est la ${(n+1)/2}<sup>e</sup> valeur, <b>${nb(med)}</b>.`:`L’effectif ${n} est pair : la médiane est la moyenne des ${n/2}<sup>e</sup> et ${n/2+1}<sup>e</sup> valeurs, (${tri[n/2-1]} + ${tri[n/2]}) ÷ 2 = <b>${nb(med)}</b>.`}`,[{v:n%2?qint(serie[(n-1)/2]):Q(serie[n/2-1]+serie[n/2],2),m:"On range d’abord les valeurs dans l’ordre croissant."}]);
+  }
+  // moyenne pondérée
+  const vals=[8,10,12,15],eff=vals.map(()=>alea(1,5));const N=eff.reduce((a,b)=>a+b,0);const S=vals.reduce((a,v,i)=>a+v*eff[i],0);const moy=Q(S,N);
+  const q=qdecimal(moy)?moy:null;
+  if(!q) return qStatProba(niveau);
+  return {theme:"Statistiques et probabilités",reponse:nb(moy),
+    html:`<p class="consigne">Notes d’un contrôle. Calculer la moyenne de la classe.</p><table class="tableau"><tr><th>Note</th>${vals.map(v=>`<td>${v}</td>`).join("")}</tr><tr><th>Effectif</th>${eff.map(v=>`<td>${v}</td>`).join("")}</tr></table><div class="ligne">Moyenne : ${champNombre("r1","moyenne")}</div>`,
+    corriger(){const x=lireNombre("r1");if(!x)return null;if(qeq(x,moy))return{ok:true};if(qeq(x,Q(vals.reduce((a,b)=>a+b,0),4)))return{ok:false,msg:"Chaque note compte autant de fois que son effectif : c’est une moyenne pondérée."};return{ok:false};},
+    methode:`<div class="ligne">${fr(vals.map((v,i)=>`${eff[i]} × ${v}`).join(" + "),eff.join(" + "))} = ${fr(S,N)} = <b>${nb(moy)}</b></div>`,
+    essai:{saisie:[nbtxt(moy)],pieges:[{saisie:[nbtxt(Q(vals.reduce((a,b)=>a+b,0),4))]}].filter(p=>!qeq(parseNombre(p.saisie[0]),moy))}};
+  function st(texte,res,methode,pieges){
+    return {theme:"Statistiques et probabilités",reponse:nb(res),
+      html:`<p class="consigne">${texte}</p><div class="ligne">${champNombre("r1","réponse")}</div>`,
+      corriger(){const x=lireNombre("r1");if(!x)return null;if(qeq(x,res))return{ok:true};for(const p of pieges)if(qeq(x,p.v))return{ok:false,msg:p.m};return{ok:false};},
+      methode:`<p>${methode}</p>`,essai:{saisie:[nbtxt(res)],pieges:pieges.filter(p=>!qeq(p.v,res)).map(p=>({saisie:[nbtxt(p.v)]}))}};
+  }
+  function pr(texte,p,explication,pieges,brut=null){
+    return {theme:"Statistiques et probabilités",reponse:frq(p),
+      html:`<p class="consigne">${texte}</p><div class="ligne">${champNombre("r1","probabilité",{touches:["/"]})}</div>`,
+      corriger(){const x=lireNombre("r1");if(!x)return null;if(qeq(x,p))return{ok:true};for(const q of pieges)if(qeq(x,q.v))return{ok:false,msg:q.m};if(qnum(x)>1)return{ok:false,msg:"Une probabilité est comprise entre 0 et 1."};return{ok:false};},
+      methode:`<p>${explication} Probabilité = nombre d’issues favorables ÷ nombre d’issues.</p><div class="ligne">P = ${brut&&(brut[0]!==p.n||brut[1]!==p.d)?fr(brut[0],brut[1])+" = ":""}<b>${frq(p)}</b></div>`,
+      essai:{saisie:[`${p.n}/${p.d}`],pieges:pieges.filter(q=>!qeq(q.v,p)).map(q=>({saisie:[`${q.v.n}/${q.v.d}`]}))}};
+  }
+}
+
+// ---------- 11. Arithmétique ----------
+function decomposition(n){const f={};let d=2;while(n>1){while(n%d===0){f[d]=(f[d]||0)+1;n/=d;}d++;}return f;}
+const ecrireDecomp=f=>Object.entries(f).map(([p,e])=>e>1?`${p}^${e}`:p).join("*");
+function qArithmetique(niveau=1){
+  const nombres=niveau===0?[12,18,20,24,28,30,36,40,45,50,54,60,72]:niveau===1?[84,90,96,108,120,126,140,150,168,180,196,210,225,252]:[360,420,450,504,540,588,600,630,756,792,900,1008];
+  if(niveau===2&&pile()){
+    // fraction irréductible par décomposition
+    const [a,b]=choix([[84,126],[90,150],[108,180],[140,196],[168,252],[120,180],[126,210],[150,225]]);const g=pgcd(a,b);
+    return {theme:"Arithmétique",reponse:fr(a/g,b/g),
+      html:`<p class="consigne">Rendre la fraction irréductible.</p><div class="ligne">${fr(a,b)} = ${champFraction("rN","rD")}</div>`,
+      corriger(){const x=lireNombre("rN"),y=lireNombre("rD");if(!x||!y)return null;if(!qestEntier(x)||!qestEntier(y)||y.n===0)return{ok:false,msg:"Écris un numérateur et un dénominateur entiers."};
+        if(x.n*b===y.n*a)return pgcd(x.n,y.n)===1?{ok:true}:{ok:false,msg:`C’est égal, mais pas encore irréductible : ${x.n} et ${y.n} sont divisibles par ${pgcd(x.n,y.n)}.`};return{ok:false};},
+      methode:`<div class="ligne">${a} = ${m(ecrireDecomp(decomposition(a)))} et ${b} = ${m(ecrireDecomp(decomposition(b)))}</div><p>On simplifie par les facteurs communs, dont le produit est ${g}.</p><div class="ligne">${fr(a,b)} = ${fr(`${a/g} × ${g}`,`${b/g} × ${g}`)} = <b>${fr(a/g,b/g)}</b></div>`,
+      essai:{saisie:[String(a/g),String(b/g)],pieges:[{saisie:[String(a/2),String(b/2)]}].filter(p=>pgcd(a/2,b/2)>1)}};
+  }
+  const n=choix(nombres);const f=decomposition(n);const cible=ecrireDecomp(f);
+  return {theme:"Arithmétique",reponse:m(cible),
+    html:`<p class="consigne">Décomposer ${n} en produit de facteurs premiers.</p><div class="ligne">${n} = </div><div class="ligne">${champExpr("r1","décomposition",{lettres:"",touches:["×","²","³","^"]})}</div>`,
+    corriger(){
+      let a;try{a=parseExpr(valeurChamp("r1"));}catch{return null;}
+      const facteurs=a.k==="prod"?a.facteurs:[{op:null,e:a}];
+      if(facteurs.some(x=>x.op==="/"))return{ok:false,msg:"Écris seulement un produit."};
+      let produit=1;const bases=[];
+      for(const x of facteurs){
+        const e=x.e;
+        if(e.k==="num"&&qestEntier(e.q)){produit*=e.q.n;bases.push(e.q.n);}
+        else if(e.k==="pow"&&e.b.k==="num"&&qestEntier(e.b.q)){produit*=e.b.q.n**e.e;bases.push(e.b.q.n);}
+        else return{ok:false,msg:"Écris un produit de nombres, avec des exposants si besoin, par exemple 2^3 × 5."};
+      }
+      if(produit!==n)return{ok:false,msg:`Ce produit vaut ${ent(produit)}, et non ${n}.`};
+      const np=bases.find(x=>!estPremier(x));
+      if(np!==undefined)return{ok:false,msg:np===1?"1 n’est pas un nombre premier : on ne l’écrit pas.":`${np} n’est pas premier : ${np} = ${ecrireDecomp(decomposition(np)).replace(/\*/g," × ").replace(/\^(\d)/g,"<sup>$1</sup>")}. Continue la décomposition.`};
+      return{ok:true};
+    },
+    methode:`<p>On divise successivement par les nombres premiers 2, 3, 5, 7… tant que c’est possible.</p><div class="ligne">${n} = <b>${m(cible)}</b></div>`,
+    essai:{saisie:[cible],pieges:[{saisie:[(()=>{const ps=Object.keys(f).map(Number);const p=ps.find(x=>f[x]>=2);if(p) return `${p*p}*${n/(p*p)}`;return `${ps[0]*ps[1]}*${n/(ps[0]*ps[1])}`;})()]}]}};
+}
+
+const CONFIG={
+  cle:"automatismes-3e-progression-v1",
+  revision:1,
+  themes:[
+    {id:"relatifs",libelle:"Relatifs et priorités",gen:qRelatifs,piste:"Respecte les priorités et la règle des signes. Attention : −3² = −9 mais (−3)² = 9."},
+    {id:"fractions",libelle:"Fractions",gen:qFractions,piste:"Même dénominateur pour ajouter ; numérateurs et dénominateurs entre eux pour multiplier ; inverse pour diviser."},
+    {id:"puissances",libelle:"Puissances",gen:qPuissances,piste:"10ⁿ : un 1 suivi de n zéros. Écriture scientifique : un seul chiffre non nul avant la virgule."},
+    {id:"developper",libelle:"Développer",gen:qDevelopper,piste:"Chaque terme du premier facteur multiplie chaque terme du second. Contrôle avec x = 1."},
+    {id:"factoriser",libelle:"Factoriser",gen:qFactoriser,piste:"Cherche un facteur commun, ou reconnais a² − b² = (a − b)(a + b). Contrôle en développant."},
+    {id:"equations",libelle:"Équations",gen:qEquations,piste:"Regroupe les termes en x d’un côté. Un produit est nul si l’un de ses facteurs est nul."},
+    {id:"fonctions",libelle:"Fonctions",gen:qFonctions,piste:"Image : on remplace x. Antécédent : on résout f(x) = valeur donnée."},
+    {id:"pourcentages",libelle:"Pourcentages",gen:qPourcentages,piste:"Augmenter de t % : multiplier par 1 + t/100. Diminuer : par 1 − t/100.",bonus:15},
+    {id:"geometrie",libelle:"Pythagore, Thalès",gen:qGeometrie,piste:"Pythagore : l’hypoténuse au carré est la somme des carrés des deux autres côtés. Thalès : les longueurs sont proportionnelles.",bonus:15},
+    {id:"statproba",libelle:"Statistiques, probabilités",gen:qStatProba,piste:"Moyenne : somme ÷ effectif. Médiane : on range d’abord. Probabilité : issues favorables ÷ issues possibles."},
+    {id:"arithmetique",libelle:"Arithmétique",gen:qArithmetique,piste:"Divise par 2, 3, 5, 7… tant que c’est possible. Chaque facteur doit être premier."},
+  ]
+};
+
 // ---------- surprises communes (blagues, « Le savais-tu ? », énigmes) ----------
 // {id, type:"blague"|"savais"|"enigme", themes:[ids]|null, texte, reponse?}
 const SURPRISES_COMMUNES=[
@@ -1255,31 +1087,36 @@ const SURPRISES_COMMUNES=[
   {id:"c-deux-chiffres",type:"enigme",texte:"Je suis un nombre à deux chiffres. Mon chiffre des dizaines est le double de mon chiffre des unités, et la somme de mes chiffres est 9. Qui suis-je ?",reponse:"63 : 6 est le double de 3, et 6 + 3 = 9."},
   {id:"c-comble",type:"blague",texte:"Quel est le comble pour un professeur de mathématiques ? Avoir des problèmes à la maison… et ne pas pouvoir les mettre en équation !"},
 ];
-const SURPRISES_APPLET=[
-  {id:"f-mot",type:"savais",themes:["partie","denominateur"],texte:"Le mot « fraction » vient du latin <i>fractio</i>, « action de briser » : une fraction, c’est un tout « brisé » en parts égales."},
-  {id:"f-noms",type:"savais",themes:["denominateur","droite"],texte:"« Dénominateur » vient du latin <i>denominare</i>, « nommer » : il donne le nom des parts (des tiers, des quarts…). « Numérateur » vient de <i>numerare</i>, « compter » : il compte ces parts."},
-  {id:"f-egypte",type:"savais",themes:["calcul","denominateur"],texte:"Dans l’Égypte ancienne, on écrivait presque toutes les fractions comme des sommes de fractions de numérateur 1, toutes différentes (seule 2/3, et parfois 3/4, avait son propre signe). Par exemple, 5/6 s’écrivait 1/2 + 1/3."},
-  {id:"f-barre",type:"savais",themes:["calcul","comparer"],texte:"La barre de fraction a été utilisée par des mathématiciens arabes au XII<sup>e</sup> siècle. L’Italien Fibonacci l’a fait connaître en Europe en 1202, dans son <i>Livre du calcul</i>."},
-  {id:"f-musique",type:"savais",themes:["calcul","entier"],texte:"En musique, une blanche dure la moitié d’une ronde, et une noire le quart. Une blanche et deux noires remplissent une ronde : 1/2 + 1/4 + 1/4 = 1."},
-  {id:"f-heure",type:"savais",themes:["partie","probleme"],texte:"Un quart d’heure, c’est 1/4 de 60 minutes, soit 15 minutes. Trois quarts d’heure, c’est donc 3 × 15 = 45 minutes."},
-  {id:"f-pour-cent",type:"savais",themes:["probleme"],texte:"« Pour cent » veut dire « sur cent » : 25 % = 25/100 = 1/4. Un quart de la classe, c’est 25 % de la classe."},
-  {id:"f-recette",type:"savais",themes:["entier"],texte:"Dans les recettes anglaises, on lit souvent « 1 ½ cup » : un entier et une fraction inférieure à 1, comme quand tu écris 3/2 = 1 + 1/2."},
-  {id:"f-pizza",type:"blague",themes:["partie"],texte:"— Je coupe ta pizza en 6 ou en 8 parts ? — En 6, s’il te plaît. Je n’aurai jamais assez faim pour en manger 8 !",reponse:"La pizza est la même : 6 parts de 1/6 ou 8 parts de 1/8, c’est toujours la pizza entière."},
-  {id:"f-moities",type:"blague",themes:["comparer","partie"],texte:"— Ma moitié de gâteau est plus grosse que la tienne ! — Alors ce n’étaient pas des moitiés…"},
-  {id:"f-entente",type:"blague",themes:["calcul","probleme"],texte:"Pourquoi deux fractions ne s’additionnent-elles jamais au hasard ? Parce qu’elles cherchent d’abord un terrain d’entente : un dénominateur commun !"},
-  {id:"f-chameaux",type:"enigme",themes:["probleme","calcul"],texte:"Un marchand laisse 17 chameaux à ses trois enfants : 1/2 pour l’aîné, 1/3 pour le deuxième, 1/9 pour le dernier. Impossible de partager 17 ainsi ! Une voyageuse prête son chameau : avec 18, l’aîné en prend 9, le deuxième 6, le dernier 2… et il en reste un, qu’elle récupère. Comment est-ce possible ?",reponse:"1/2 + 1/3 + 1/9 = 9/18 + 6/18 + 2/18 = 17/18. Les trois parts ne font pas le tout : il restait 1/18 des chameaux non attribué. Avec 18 chameaux, 1/18 représente exactement le chameau prêté."},
-  {id:"f-plus-grand",type:"enigme",themes:["comparer"],texte:"Sans poser de calcul, qui est le plus grand : 3/4 ou 4/5 ?",reponse:"4/5. Il manque 1/4 à 3/4 pour faire 1, et seulement 1/5 à 4/5. Or 1/5 est plus petit que 1/4. On peut vérifier : 3/4 = 15/20 et 4/5 = 16/20."},
-  {id:"f-milieu",type:"enigme",themes:["droite","comparer"],texte:"Quelle fraction est exactement au milieu de 1/4 et de 1/2 sur une droite graduée ?",reponse:"3/8. En huitièmes, 1/4 = 2/8 et 1/2 = 4/8 ; au milieu, on trouve 3/8."},
-  {id:"f-quotient",type:"enigme",themes:["quotient"],texte:"Quel nombre, multiplié par 3, donne 2 ?",reponse:"2/3 : c’est la définition du quotient de 2 par 3. On vérifie : 3 × 2/3 = 2."},
-];
-const SURPRISES=[...SURPRISES_APPLET,...SURPRISES_COMMUNES];
-const idsSurprises=new Set(SURPRISES.map(x=>x.id));
-const titresSurprise={blague:"Blague",savais:"Le savais-tu ?",enigme:"Énigme"};
-const iconesSurprise={blague:"😄",savais:"💡",enigme:"🧩"};
-// Espaces insécables : pas de « ! », de « € » ou de « 000 » seul en début de ligne.
-const typo=t=>t.replace(/ ([:;!?»])/g," $1").replace(/« /g,"« ").replace(/(\d) (?=\d{3}\b)/g,"$1 ").replace(/(\d) (?=(°C|€|%|mm|cm|dm|km|m|g|kg|L|ans|jours|fois|millions|milliards)\b|[€%]|°C)/g,"$1 ");
 
-function tirerQuestion(mode,niveau,graine,themeImpose=null,sousType=null){
+const SURPRISES_APPLET=[
+  {id:"t-corde",type:"savais",themes:["geometrie"],texte:"On raconte que les arpenteurs égyptiens formaient un angle droit avec une corde à 13 nœuds : un triangle de côtés 3, 4 et 5, car 3² + 4² = 5²."},
+  {id:"t-pyramide",type:"savais",themes:["geometrie"],texte:"Selon la légende, Thalès aurait mesuré la hauteur de la pyramide de Khéops en comparant son ombre à celle d’un bâton."},
+  {id:"t-feuille",type:"savais",themes:["puissances"],texte:"Une feuille de 0,1 mm pliée 42 fois en deux aurait une épaisseur de 0,1 × 2<sup>42</sup> mm, soit plus de 400 000 km : plus que la distance Terre–Lune ! (En réalité, personne n’a jamais réussi à plier une feuille en deux plus d’une douzaine de fois.)"},
+  {id:"t-calculatrice",type:"savais",themes:["puissances"],texte:"Quand une calculatrice affiche 3E8, elle utilise l’écriture scientifique : 3 × 10<sup>8</sup> = 300 000 000. C’est à peu près la vitesse de la lumière, en mètres par seconde."},
+  {id:"t-egypte",type:"savais",themes:["fractions"],texte:"Les Égyptiens de l’Antiquité écrivaient leurs fractions comme des sommes de fractions de numérateur 1 : 3/4 = 1/2 + 1/4. (Seule exception : 2/3 avait son propre signe.)"},
+  {id:"t-rsa",type:"savais",themes:["arithmetique"],texte:"Une partie de la sécurité d’Internet, comme le chiffrement RSA, repose sur un fait simple : décomposer un très grand nombre en produit de nombres premiers est extrêmement long, même pour un ordinateur."},
+  {id:"t-anniv",type:"savais",themes:["statproba"],texte:"Dans une classe de 23 élèves, il y a plus d’une chance sur deux qu’au moins deux élèves aient le même jour d’anniversaire."},
+  {id:"t-leibniz",type:"savais",themes:["fonctions"],texte:"Le mot « fonction » a été employé en mathématiques par l’Allemand Leibniz, à la fin du XVII<sup>e</sup> siècle."},
+  {id:"t-psy",type:"blague",themes:["equations"],texte:"Pourquoi l’équation va-t-elle chez le psychologue ? Elle a trop d’inconnues dans sa vie."},
+  {id:"t-101",type:"enigme",themes:["factoriser","developper"],texte:"Calcule de tête 101² − 99².",reponse:"400 : 101² − 99² = (101 − 99)(101 + 99) = 2 × 200 = 400."},
+  {id:"t-21",type:"enigme",themes:["developper"],texte:"Calcule 21² de tête, en pensant à (20 + 1)².",reponse:"(20 + 1)² = 400 + 40 + 1 = 441."},
+  {id:"t-50pc",type:"enigme",themes:["pourcentages"],texte:"Un prix de 100 € baisse de 50 %, puis augmente de 50 %. Revient-il à 100 € ?",reponse:"Non : 100 € → 50 € → 50 + 25 = 75 €."},
+  {id:"t-signe",type:"enigme",themes:["relatifs"],texte:"On multiplie (−1) par lui-même : (−1) × (−1) × … × (−1), avec 2 027 facteurs. Quel est le signe du résultat ?",reponse:"Négatif : il y a un nombre impair de facteurs négatifs, donc le résultat est −1."},
+  {id:"t-pense",type:"enigme",themes:["equations"],texte:"Je pense à un nombre. Je le multiplie par 3 et j’ajoute 7 : j’obtiens 25. Quel est ce nombre ?",reponse:"6 : 3<i>x</i> + 7 = 25, donc 3<i>x</i> = 18 et <i>x</i> = 6."},
+];
+
+// ---------- moteur commun (séries, coupes, jokers, reprise) ----------
+// Attend : CONFIG = {cle, revision, themes:[{id,libelle,gen,piste,bonus?}]}
+const gens=Object.fromEntries(CONFIG.themes.map(t=>[t.id,t.gen]));
+const pistes=Object.fromEntries(CONFIG.themes.map(t=>[t.id,t.piste]));
+const nomsNiveaux=["Bases","Entraînement","Défi"];
+const nomsCoupes=["Bronze","Argent","Or"];
+const pointsParNiveau=[10,20,30];
+const secondesBonusParNiveau=CONFIG.secondesBonus||[30,45,60];
+const pointsBonus=5;
+const taillePalier=5;
+
+function tirerQuestion(mode,niveau,graine,themeImpose=null){
   const hasardHabituel=hasard;
   hasard=()=>{
     graine=(Math.imul(graine,1664525)+1013904223)>>>0;
@@ -1287,79 +1124,77 @@ function tirerQuestion(mode,niveau,graine,themeImpose=null,sousType=null){
   };
   try {
     themeQuestion=themeImpose&&Object.hasOwn(gens,themeImpose)?themeImpose:mode==="melange"?choix(Object.keys(gens)):mode;
-    return themeQuestion==="probleme"?gens.probleme(niveau,sousType):gens[themeQuestion](niveau);
+    return gens[themeQuestion](niveau);
   } finally {
     hasard=hasardHabituel;
   }
 }
-const pistes={
-  denominateur:"Cherche un chemin vers le dénominateur demandé. Pour chaque étape, fais la même opération sur les deux termes de la fraction.",
-  droite:"Compte les intervalles d’une unité, de 0 à 1, pour le dénominateur. Compte ensuite les intervalles de 0 au point pour le numérateur.",
-  comparer:"Écris les fractions avec des parts de même taille, puis compare les numérateurs.",
-  entier:"Cherche combien de groupes entiers tu peux former. Écris les parts qui restent en fraction.",
-  calcul:"Cherche un dénominateur commun, puis reprends le calcul des numérateurs.",
-  partie:"Calcule la quantité d’une seule part. Regarde ensuite combien de parts la question te demande.",
-  quotient:"Le nombre cherché est le quotient du résultat par le nombre donné. Vérifie en multipliant.",
-  probleme:"Repère le tout et ce que l’on cherche. Écris les fractions avec un dénominateur commun avant de les comparer, de les additionner ou de les soustraire."
-};
 const $=id=>document.getElementById(id);
 let themeQuestion=null,courant=null,repondu=false,vueMethode=false;
 const recentes=[];
+$("barreThemes").innerHTML=`<button data-mode="melange" aria-pressed="true">Tout mélanger</button>`+
+  CONFIG.themes.map(t=>`<button data-mode="${t.id}" aria-pressed="false">${t.libelle}</button>`).join("");
 const coupes=[...document.querySelectorAll("[data-coupe]")];
 const boutonsTheme=[...document.querySelectorAll("[data-mode]")];
 $("themeMobile").replaceChildren(...boutonsTheme.map(b=>new Option(b.textContent,b.dataset.mode)));
 
+const SURPRISES=[...SURPRISES_APPLET,...SURPRISES_COMMUNES];
+const idsSurprises=new Set(SURPRISES.map(x=>x.id));
+const titresSurprise={blague:"Blague",savais:"Le savais-tu ?",enigme:"Énigme"};
+const iconesSurprise={blague:"😄",savais:"💡",enigme:"🧩"};
+const objectifDuJour=10;
+const seuilSurpriseGarantie=6, chanceSurprise=1/6, jokersMaxPerseverance=3, justesPourJoker=10, jokersMaxEtoiles=3;
+const libelles=Object.fromEntries([["melange","Tout mélanger"],...CONFIG.themes.map(t=>[t.id,t.libelle])]);
 function progressionInitiale(bonusRapide=false){
   return {
-    points:0,justes:0,total:0,jokers:1,bonusRapide,mode:"melange",questionOuverte:null,reprise:null,repriseType:null,carnet:[],secheresse:0,
-    themes:Object.fromEntries(["melange",...Object.keys(gens)].map(nom=>[nom,{niveau:0,serie:0,coupes:[false,false,false],etoiles:0}]))
+    points:0,justes:0,total:0,jokers:1,bonusRapide,mode:"melange",questionOuverte:null,reprise:null,
+    carnet:[],perseverance:0,secheresse:0,jours:0,dernierJour:"",justesDuJour:0,
+    themes:Object.fromEntries(["melange",...Object.keys(gens)].map(nom=>[nom,{niveau:0,serie:0,coupes:[false,false,false],record:0,aRattraper:0,rattrapageFait:false,erreursSuite:0,etoiles:0,recordAnnonce:false}]))
   };
 }
 function ouvrirProgression(){
   const initial=progressionInitiale();
   try {
-    const sauvegarde=JSON.parse(localStorage.getItem(cleProgression));
+    const sauvegarde=JSON.parse(localStorage.getItem(CONFIG.cle));
     if(!sauvegarde) return initial;
     initial.bonusRapide=sauvegarde.bonusRapide===true;
     if(typeof sauvegarde.mode==="string"&&Object.hasOwn(initial.themes,sauvegarde.mode)) initial.mode=sauvegarde.mode;
     if(typeof sauvegarde.reprise==="string"&&Object.hasOwn(gens,sauvegarde.reprise)) initial.reprise=sauvegarde.reprise;
-    if(typesProbleme.includes(sauvegarde.repriseType)) initial.repriseType=sauvegarde.repriseType;
-    if(Array.isArray(sauvegarde.carnet)) initial.carnet=[...new Set(sauvegarde.carnet.filter(id=>typeof id==="string"&&idsSurprises.has(id)))];
-    for(const champ of ["points","justes","total","jokers","secheresse"]){
+    for(const champ of ["points","justes","total","jokers","perseverance","secheresse","jours","justesDuJour"]){
       if(Number.isSafeInteger(sauvegarde[champ])&&sauvegarde[champ]>=0) initial[champ]=sauvegarde[champ];
     }
+    if(typeof sauvegarde.dernierJour==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(sauvegarde.dernierJour)) initial.dernierJour=sauvegarde.dernierJour;
+    if(Array.isArray(sauvegarde.carnet)) initial.carnet=[...new Set(sauvegarde.carnet.filter(id=>typeof id==="string"&&idsSurprises.has(id)))];
     for(const [nom,suivi] of Object.entries(initial.themes)){
       const reprise=sauvegarde.themes?.[nom];
       if(!Number.isInteger(reprise?.niveau)||!nomsNiveaux[reprise.niveau]) continue;
       suivi.niveau=reprise.niveau;
       if(Number.isSafeInteger(reprise.serie)&&reprise.serie>=0) suivi.serie=reprise.serie;
       suivi.coupes=suivi.coupes.map((_,i)=>reprise.coupes?.[i]===true);
+      for(const champ of ["record","aRattraper","erreursSuite"]) if(Number.isSafeInteger(reprise[champ])&&reprise[champ]>=0) suivi[champ]=reprise[champ];
+      suivi.rattrapageFait=reprise.rattrapageFait===true;
       if(Number.isSafeInteger(reprise.etoiles)&&reprise.etoiles>=0&&suivi.coupes[2]) suivi.etoiles=reprise.etoiles;
+      // Sauvegarde antérieure : une série qui détient déjà le record a eu son annonce.
+      suivi.recordAnnonce=typeof reprise.recordAnnonce==="boolean"?reprise.recordAnnonce:suivi.serie>0&&suivi.serie>=suivi.record;
+      suivi.record=Math.max(suivi.record,suivi.serie);
+      if(suivi.serie>0) suivi.aRattraper=0;
     }
     const question=sauvegarde.questionOuverte;
     const progression=initial.themes[initial.mode];
-    const theme=typeof question?.theme==="string"&&Object.hasOwn(gens,question.theme)?question.theme:null;
-    const sousType=theme==="probleme"&&typesProbleme.includes(question?.sousType)?question.sousType:null;
-    // Une question de la révision 3 reste valable si elle ne tombe pas sur un problème.
-    const forme=question?.mode===initial.mode&&question.niveau===progression.niveau
+    if(question?.revision===CONFIG.revision&&question.mode===initial.mode&&question.niveau===progression.niveau
         &&Number.isInteger(question.graine)&&question.graine>=0&&question.graine<2**32
-        &&Number.isSafeInteger(question.depuis)&&question.depuis>0;
-    const revisionValable=forme&&(question.revision===revisionTirage||question.revision===3&&(()=>{
-      try{tirerQuestion(question.mode,question.niveau,question.graine,theme);return themeQuestion!=="probleme";}catch{return false;}
-    })());
-    if(revisionValable){
+        &&Number.isSafeInteger(question.depuis)&&question.depuis>0){
       initial.questionOuverte={
-        revision:revisionTirage,mode:question.mode,niveau:question.niveau,graine:question.graine,
+        revision:CONFIG.revision,mode:question.mode,niveau:question.niveau,graine:question.graine,
         depuis:question.depuis,methode:question.methode===true,
-        theme,sousType,
+        theme:typeof question.theme==="string"&&Object.hasOwn(gens,question.theme)?question.theme:null,
         saisie:Array.isArray(question.saisie)?question.saisie.slice(0,6):[]
       };
-      if(initial.questionOuverte.methode) progression.serie=0;
-    } else if(forme&&question.revision===3) {
-      // Problème ouvert avant la mise à jour du 8/12 : son énoncé a changé. Nouvelle question, série conservée.
-    } else if(sauvegarde.questionEnCours===true||question) {
-      // Une sauvegarde ancienne ne permet pas de retrouver son énoncé.
+      if(initial.questionOuverte.methode){progression.serie=0;progression.aRattraper=0;}
+    } else if(question) {
+      // Une question d'une version antérieure ne peut pas être retrouvée.
       progression.serie=0;
+      progression.aRattraper=0;
     }
   } catch {
     // Certains navigateurs ou aperçus locaux désactivent le stockage.
@@ -1372,7 +1207,7 @@ const suivi=()=>partie.themes[partie.mode];
 const objectif=()=>taillePalier*(Math.floor(suivi().serie/taillePalier)+1);
 
 function sauvegarderProgression(){
-  try {localStorage.setItem(cleProgression,JSON.stringify(partie));} catch {
+  try {localStorage.setItem(CONFIG.cle,JSON.stringify(partie));} catch {
     // Le jeu reste utilisable pendant la session.
   }
 }
@@ -1381,20 +1216,18 @@ function animer(element,images,duree){
   element.animate?.(images,{duration:duree,easing:"ease-out"});
 }
 
-function nouvelle(placerFocus = false){
+function nouvelle(placerFocus=false){
   const {mode}=partie;
   const niveau=suivi().niveau;
   const theme=partie.reprise&&(mode==="melange"||mode===partie.reprise)?partie.reprise:null;
-  const sousType=theme==="probleme"?partie.repriseType:null;
   partie.reprise=null;
-  partie.repriseType=null;
   let graine;
-  for(let essai=0;essai<5;essai++){
+  for(let essai=0;essai<6;essai++){
     graine=Math.floor(Math.random()*2**32);
-    courant=tirerQuestion(mode,niveau,graine,theme,sousType);
+    courant=tirerQuestion(mode,niveau,graine,theme);
     if(!recentes.includes(courant.html)) break;
   }
-  partie.questionOuverte={revision:revisionTirage,mode,niveau,graine,theme,sousType,depuis:Date.now(),methode:false,saisie:[]};
+  partie.questionOuverte={revision:CONFIG.revision,mode,niveau,graine,theme,depuis:Date.now(),methode:false,saisie:[]};
   afficherQuestion(placerFocus);
 }
 function afficherQuestion(placerFocus=false){
@@ -1402,7 +1235,7 @@ function afficherQuestion(placerFocus=false){
   repondu=false;
   vueMethode=methode;
   recentes.push(courant.html);
-  if(recentes.length>4) recentes.shift();
+  if(recentes.length>6) recentes.shift();
   $("theme").textContent=courant.theme;
   if(partie.questionOuverte.theme){
     const note=document.createElement("span");
@@ -1415,7 +1248,8 @@ function afficherQuestion(placerFocus=false){
     const valeur=saisie[i];
     if(typeof valeur!=="string") return;
     if(champ.matches("select")&&![...champ.options].some(option=>option.value===valeur)) return;
-    champ.value=valeur.slice(0,32);
+    champ.value=valeur.slice(0,40);
+    if(champ.dataset.type==="expr") apercu(champ);
   });
   $("retour").innerHTML="";
   $("zoneMethode").innerHTML=methode?`<div class="methode">${courant.methode}</div>`:"";
@@ -1427,8 +1261,39 @@ function afficherQuestion(placerFocus=false){
   animer($("question"),[{opacity:.4,transform:"translateY(4px)"},{opacity:1,transform:"translateY(0)"}],180);
   if(placerFocus) $("question").querySelector("input,select")?.focus();
 }
+const medailles=["🥉","🥈","🥇"];
+const motEtoile=n=>`${n} ${n>1?"étoiles":"étoile"} d’or`;
+function majCarnet(){
+  $("nCarnet").textContent=partie.carnet.length;
+  $("totalCarnet").textContent=SURPRISES.length;
+  if(!$("carnet").open) return;
+  const vues=SURPRISES.filter(x=>partie.carnet.includes(x.id));
+  $("listeCarnet").innerHTML=vues.length?vues.map(x=>`<li><span aria-hidden="true">${iconesSurprise[x.type]}</span> <b>${titresSurprise[x.type]}</b> ${typo(x.texte)}${x.reponse?`<details><summary>Voir la réponse</summary>${typo(x.reponse)}</details>`:""}</li>`).join("")
+    :"<li>Ton carnet est vide pour l’instant. Les surprises arrivent au fil des bonnes réponses.</li>";
+}
 function maj(){
-  const {niveau,serie,coupes:gagnees,etoiles}=suivi();
+  const {niveau,serie,coupes:gagnees,record}=suivi();
+  for(const bouton of boutonsTheme){
+    const {coupes:gagne,etoiles:e}=partie.themes[bouton.dataset.mode];
+    const m=gagne.map((g,i)=>g?medailles[i]:"").join("")+(e?`⭐${e}`:"");
+    const lu=gagne.map((g,i)=>g?nomsCoupes[i]:"").filter(Boolean).join(", ")+(e?`, ${motEtoile(e)}`:"");
+    bouton.innerHTML=libelles[bouton.dataset.mode]+(m?` <span class="medailles" aria-label="coupes gagnées : ${lu}">${m}</span>`:"");
+  }
+  for(const option of $("themeMobile").options){
+    const {coupes:gagne,etoiles:e}=partie.themes[option.value];
+    const m=gagne.map((g,i)=>g?medailles[i]:"").join("")+(e?`⭐${e}`:"");
+    option.textContent=(m?m+" ":"")+libelles[option.value]; // médailles devant : visibles même si le nom est coupé
+  }
+  $("nomThemeCoupes").textContent=libelles[partie.mode];
+  $("record").textContent=record>0?" · record "+record:"";
+  $("nJours").textContent=partie.jours;
+  $("blocJours").hidden=partie.jours===0;
+  const aujourdhui=(()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;})();
+  const n=partie.dernierJour===aujourdhui?partie.justesDuJour:0;
+  $("objectifJour").textContent=n>=objectifDuJour?`objectif du jour atteint`:`${n} / ${objectifDuJour} aujourd’hui`;
+  $("motJours").textContent=partie.jours>1?"jours":"jour";
+  $("blocJours").title=partie.jours+" "+(partie.jours>1?"jours":"jour")+" d’entraînement";
+  majCarnet();
   $("themeMobile").value=partie.mode;
   for(const bouton of boutonsTheme) bouton.setAttribute("aria-pressed",String(bouton.dataset.mode===partie.mode));
   $("niveau").value=niveau;
@@ -1447,21 +1312,19 @@ function maj(){
     coupe.classList.toggle("gagnee",gagnees[i]);
     coupe.querySelector(".etat-coupe").textContent=gagnees[i]?" gagnée":" à gagner";
   }
-  const blocEtoiles=$("etoiles");
-  blocEtoiles.hidden=!gagnees[2];
-  blocEtoiles.classList.toggle("gagnee",etoiles>0);
-  $("texteEtoiles").textContent=etoiles>0?`${etoiles} ${etoiles>1?"étoiles":"étoile"} d’or`:"Étoile d’or\u00A0: 10 de suite en Défi";
-  majCarnet();
+  const etoiles=suivi().etoiles;
+  $("etoiles").hidden=!gagnees[2];
+  $("etoiles").classList.toggle("gagnee",etoiles>0);
+  $("texteEtoiles").textContent=etoiles>0?motEtoile(etoiles):"Étoile d’or\u00A0: 10 de suite en Défi";
 }
-function majCarnet(){
-  $("nCarnet").textContent=partie.carnet.length;
-  $("totalCarnet").textContent=SURPRISES.length;
-  if(!$("carnet").open) return;
-  const vues=SURPRISES.filter(x=>partie.carnet.includes(x.id));
-  $("listeCarnet").innerHTML=vues.length?vues.map(x=>`<li><span aria-hidden="true">${iconesSurprise[x.type]}</span> <b>${titresSurprise[x.type]}</b> ${typo(x.texte)}${x.reponse?`<details><summary>Voir la réponse</summary>${typo(x.reponse)}</details>`:""}</li>`).join("")
-    :"<li>Ton carnet est vide pour l’instant. Les surprises arrivent au fil des bonnes réponses.</li>";
+function noterJour(){
+  const d=new Date();
+  const jour=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  if(partie.dernierJour!==jour){partie.dernierJour=jour;partie.jours++;partie.justesDuJour=0;}
 }
 // Carte surprise : une découverte du carnet, de préférence liée au thème de la question.
+// Espaces insécables : pas de « ! », de « € » ou de « 000 » seul en début de ligne.
+const typo=t=>t.replace(/ ([:;!?»])/g,"\u202F$1").replace(/« /g,"«\u202F").replace(/(\d) (?=\d{3}\b)/g,"$1\u202F").replace(/(\d) (?=(°C|€|%|mm|cm|dm|km|m|g|kg|L|ans|jours|fois|millions|milliards)\b|[€%]|°C)/g,"$1\u00A0");
 function carteSurprise(){
   const inedites=SURPRISES.filter(x=>!partie.carnet.includes(x.id));
   const pool=inedites.length?inedites:SURPRISES;
@@ -1474,70 +1337,126 @@ function carteSurprise(){
   const note=complet?"Bravo, ton carnet est complet !":neuve?`Nouvelle découverte pour ton carnet : ${partie.carnet.length} / ${SURPRISES.length}`:"Déjà dans ton carnet.";
   return `<div class="surprise" data-type="${x.type}"><div class="titre-surprise"><span aria-hidden="true">🎁</span> Surprise · ${titresSurprise[x.type]}</div><p>${typo(x.texte)}</p>${x.reponse?`<details><summary>Voir la réponse</summary><p>${typo(x.reponse)}</p></details>`:""}<div class="note-carnet">${note}</div></div>`;
 }
-// Surprise : au hasard, à coup sûr après 6 questions sans récompense, et avec chaque étoile d'or.
-function ajouterSurprise(texte,recompense,etoile=false){
-  if(recompense) partie.secheresse=0; else partie.secheresse++;
-  if(etoile||!recompense&&(partie.secheresse>=seuilSurpriseGarantie||Math.random()<chanceSurprise)){
-    partie.secheresse=0;
-    return texte+carteSurprise();
-  }
-  return texte;
-}
-function resultatJuste(){
-  const s=suivi();
-  if(!vueMethode&&(s.serie+1)%taillePalier===0) return ajouterSurprise(resultatJusteSansSurprise(),true,
-    s.coupes[s.niveau]&&s.niveau===nomsNiveaux.length-1&&s.serie+1>taillePalier);
-  return ajouterSurprise(resultatJusteSansSurprise(),false);
-}
-function resultatJusteSansSurprise(){
+function resultatJuste(msgTheme=""){
   const s=suivi();
   const niveau=s.niveau;
   const gain=vueMethode?0:pointsParNiveau[niveau];
-  const seuilBonus=secondesBonusParNiveau[niveau]+(themeQuestion==="probleme"?20:0);
+  const seuilBonus=secondesBonusParNiveau[niveau]+(CONFIG.themes.find(t=>t.id===themeQuestion)?.bonus||0);
   const duree=Date.now()-partie.questionOuverte.depuis;
   const bonus=gain>0&&partie.bonusRapide&&duree>=0&&duree<=seuilBonus*1000;
   partie.justes++;
   partie.points+=gain+(bonus?pointsBonus:0);
-  if(!vueMethode) s.serie++;
+  s.erreursSuite=0;
+  let recompense=false, celebration=false, rattrape=false, surpriseOfferte=false;
+  const extras=[];
+  partie.justesDuJour++;
+  if(partie.justesDuJour===objectifDuJour){
+    extras.push(`<div class="palier"><span aria-hidden="true">🎯</span> Objectif du jour atteint : ${objectifDuJour} bonnes réponses aujourd’hui ! Voici une surprise.</div>`);
+    recompense=true;surpriseOfferte=true;
+  }
+  if(!vueMethode){
+    if(s.aRattraper>0){s.serie=s.aRattraper;s.rattrapageFait=true;rattrape=true;}
+    else if(s.serie===0) s.recordAnnonce=false; // nouvelle série : un seul « Nouveau record » possible
+    s.serie++;
+    partie.perseverance++;
+  }
+  s.aRattraper=0;
   let texte='<span class="juste">Bien joué, c’est juste !</span>';
-  if(vueMethode) return texte+" Tu as réussi avec la méthode. Essaie la suivante sans aide.";
-  texte+=' <span class="gain">+'+gain+' points</span>';
-  if(bonus) texte+=' <span class="gain">+'+pointsBonus+' rapidité</span>';
-  if(s.serie%taillePalier!==0){
-    if(s.serie+1===objectif()) texte+=' <b>Encore une bonne réponse sans aide pour atteindre l’objectif.</b>';
-    return texte;
-  }
-  const coupeNouvelle=!s.coupes[niveau];
-  s.coupes[niveau]=true;
-  // Après la coupe Or : une étoile d'or à 10, 15, 20… de suite au niveau Défi.
-  const etoile=!coupeNouvelle&&niveau===nomsNiveaux.length-1&&s.serie>taillePalier;
-  if(etoile) s.etoiles++;
-  const jokerGagne=coupeNouvelle||etoile&&partie.jokers<jokersMaxEtoiles;
-  if(jokerGagne) partie.jokers++;
-  const serieAtteinte=s.serie;
-  let suite;
-  if(niveau<nomsNiveaux.length-1){
-    s.niveau++;
-    s.serie=0;
-    suite="Prochain niveau "+nomsNiveaux[s.niveau]+".";
+  if(vueMethode){
+    texte+=" Tu as réussi avec la méthode. Essaie la suivante sans aide."+(msgTheme?" "+msgTheme:"");
   } else {
-    suite=(coupeNouvelle?"Prochain défi\u00A0: une étoile d’or à ":"Prochaine étoile d’or\u00A0: ")+objectif()+" de suite.";
-  }
-  if(jokerGagne) suite="Tu gagnes un joker. "+suite;
-  else if(etoile) suite=`Tu as déjà ${partie.jokers} jokers. `+suite;
-  animer($("progression"),[{opacity:.64},{opacity:1}],330);
-  if(etoile) return texte+`<div class="palier celebration-coupe celebration-etoile" data-coupe-gagnee="Or">
+    texte+=' <span class="gain">+'+gain+' points</span>';
+    if(bonus) texte+=' <span class="gain">+'+pointsBonus+' rapidité</span>';
+    if(msgTheme) texte+=" "+msgTheme;
+    if(rattrape){extras.push(`<div class="palier">Rattrapage réussi : ta série reprend à ${s.serie}.</div>`);recompense=true;}
+    const nouveauRecord=s.serie>s.record;
+    const ancienRecord=s.record;
+    if(nouveauRecord) s.record=s.serie;
+    if(partie.perseverance>=justesPourJoker){
+      partie.perseverance=0;
+      if(partie.jokers<jokersMaxPerseverance){
+        partie.jokers++;
+        extras.push(`<div class="palier">${justesPourJoker} bonnes réponses de plus : tu gagnes un joker de persévérance.</div>`);
+        recompense=true;
+      }
+    }
+    if(s.serie%taillePalier!==0){
+      if(nouveauRecord&&ancienRecord>=2&&!rattrape&&!s.recordAnnonce){
+        extras.push(`<div class="palier">Nouveau record dans ce thème : ${s.serie} de suite ! Continue pour l’allonger.</div>`);
+        recompense=true;s.recordAnnonce=true;
+      }
+      if(s.serie+1===objectif()) extras.push('<div class="palier-proche"><b>Encore une bonne réponse sans aide pour atteindre l’objectif.</b></div>');
+    } else {
+      recompense=true;
+      s.rattrapageFait=false;
+      if(nouveauRecord) s.recordAnnonce=true; // le palier fête déjà cette série
+      const coupeNouvelle=!s.coupes[niveau];
+      s.coupes[niveau]=true;
+      // Après la coupe Or : une étoile d'or à 10, 15, 20… de suite au niveau Défi.
+      const etoile=!coupeNouvelle&&niveau===nomsNiveaux.length-1&&s.serie>taillePalier;
+      if(etoile) s.etoiles++;
+      const jokerGagne=coupeNouvelle||etoile&&partie.jokers<jokersMaxEtoiles;
+      if(jokerGagne) partie.jokers++;
+      const serieAtteinte=s.serie;
+      let suite;
+      if(niveau<nomsNiveaux.length-1){
+        s.niveau++;
+        s.serie=0;
+        suite="Prochain niveau "+nomsNiveaux[s.niveau]+".";
+      } else {
+        suite=(coupeNouvelle?"Prochain défi\u00A0: une étoile d’or à ":"Prochaine étoile d’or\u00A0: ")+objectif()+" de suite.";
+      }
+      if(jokerGagne) suite="Tu gagnes un joker. "+suite;
+      else if(etoile) suite=`Tu as déjà ${partie.jokers} jokers. `+suite;
+      animer($("progression"),[{opacity:.64},{opacity:1}],330);
+      if(etoile){
+        celebration=true;surpriseOfferte=true;
+        extras.push(`<div class="palier celebration-coupe celebration-etoile" data-coupe-gagnee="Or">
     <span class="coupe-animee" aria-hidden="true">⭐</span>
-    <div><strong>Étoile d’or gagnée&#8239;!</strong><span class="suite-coupe">${serieAtteinte} bonnes réponses de suite sans aide au niveau Défi. Tu as ${s.etoiles} ${s.etoiles>1?"étoiles":"étoile"} d’or dans ce thème. ${suite} Une surprise t’attend dessous.</span></div>
-  </div>`;
-  if(!coupeNouvelle) return texte+`<div class="palier">${serieAtteinte} bonnes réponses de suite sans aide ! ${suite}</div>`;
-  const nom=nomsCoupes[niveau];
-  return texte+`<div class="palier celebration-coupe" data-coupe-gagnee="${nom}">
+    <div><strong>Étoile d’or gagnée&#8239;!</strong><span class="suite-coupe">Thème « ${libelles[partie.mode]} ». ${serieAtteinte} bonnes réponses de suite sans aide au niveau Défi. Tu as ${motEtoile(s.etoiles)} dans ce thème. ${suite} Une surprise t’attend dessous.</span></div>
+  </div>`);
+      }
+      else if(!coupeNouvelle) extras.push(`<div class="palier">${serieAtteinte} bonnes réponses de suite sans aide ! ${suite}</div>`);
+      else {
+        celebration=true;
+        const nom=nomsCoupes[niveau];
+        extras.push(`<div class="palier celebration-coupe" data-coupe-gagnee="${nom}">
     <span class="coupe-animee" aria-hidden="true">🏆</span>
-    <div><strong>Coupe ${nom} gagnée&#8239;!</strong><span class="suite-coupe">${suite}</span></div>
-  </div>`;
+    <div><strong>Coupe ${nom} gagnée&#8239;!</strong><span class="suite-coupe">Thème « ${libelles[partie.mode]} ». ${suite}</span></div>
+  </div>`);
+      }
+    }
+  }
+  texte+=extras.join("");
+  // Surprise : au hasard, et à coup sûr après une longue période sans récompense.
+  if(recompense) partie.secheresse=0; else partie.secheresse++;
+  if(surpriseOfferte||!celebration&&(partie.secheresse>=seuilSurpriseGarantie||Math.random()<chanceSurprise)){
+    texte+=carteSurprise();
+    partie.secheresse=0;
+  }
+  return texte;
 }
 let instantCorrection=0;
+// Saisies de l'élève réécrites sans point des milliers (« 1.000 » → « 1000 »), ou null.
+function sansPointMilliers(){
+  const champs=[...$("question").querySelectorAll('input[data-type="nombre"]')];
+  const cibles=champs.filter(c=>/^[+-]?\d{1,3}(\.\d{3})+$/.test(normaliserSaisie(c.value)));
+  if(!cibles.length) return null;
+  return cibles.map(c=>[c,c.value,normaliserSaisie(c.value).replace(/\./g,"")]);
+}
+// Valeur approchée (à l'unité du dernier chiffre près) d'une réponse attendue qui n'est pas décimale.
+function estValeurApprochee(){
+  const attendu=courant.essai?.saisie;
+  if(!attendu) return false;
+  return [...$("question").querySelectorAll("input,select")].some((c,i)=>{
+    if(c.dataset.type!=="nombre"||typeof attendu[i]!=="string") return false;
+    const m=normaliserSaisie(c.value).replace(",",".").match(/^[+-]?\d+\.(\d+)$/);
+    const x=parseNombre(c.value), v=parseNombre(attendu[i]);
+    if(!m||!x||!v||qdecimal(v)!==null) return false;
+    const k=10**m[1].length, cible=qnum(v)*k, lu=Math.round(qnum(x)*k);
+    return lu===Math.trunc(cible)||lu===Math.round(cible);
+  });
+}
 function verifier(){
   if(!courant)return;
   if(repondu){
@@ -1552,27 +1471,52 @@ function verifier(){
     $("retour").replaceChildren(message);
     return;
   }
-  const r=courant.corriger();
-  if(r===null){$("retour").innerHTML='<span class="faux">Complète toutes les cases avec des nombres entiers.</span>';return;}
-  repondu=true;instantCorrection=Date.now();
+  let r;
+  try{r=courant.corriger();}catch{r=null;}
+  if(r===null){$("retour").innerHTML='<span class="faux">Vérifie ta saisie : chaque case attend un nombre ou une expression.</span>';return;}
+  if(r.incomplet){$("retour").innerHTML='<span class="faux">'+r.incomplet+'</span>';return;}
+  if(!r.ok){
+    const milliers=sansPointMilliers();
+    if(milliers){
+      milliers.forEach(([c,,v])=>c.value=v);
+      let r2;try{r2=courant.corriger();}catch{r2=null;}
+      milliers.forEach(([c,v])=>c.value=v);
+      if(r2?.ok){
+        $("retour").innerHTML='<span class="faux">En France, le point ne sépare pas les milliers : 1.000 se lit « un ». Écris 1 000 (avec un espace) ou 1000, puis vérifie à nouveau.</span>';
+        return;
+      }
+    }
+    if(!r.msg&&estValeurApprochee()) r.msg="C’est une valeur approchée. La valeur exacte s’écrit avec une fraction.";
+  }
+  repondu=true;
+  instantCorrection=Date.now();
+  noterJour();
   partie.total++;
   if(r.ok){
-    $("retour").innerHTML=resultatJuste()+(r.msg?" "+r.msg:"");
+    $("retour").innerHTML=resultatJuste(r.msg||"");
   } else {
-    suivi().serie=0;
+    const s=suivi();
+    const ancienne=s.serie;
+    s.serie=0;
+    s.erreursSuite++;
+    s.aRattraper=ancienne>=2&&!s.rattrapageFait?ancienne:0;
+    if(!s.aRattraper) s.rattrapageFait=false; // la série est perdue : la suivante aura droit à son rattrapage
     partie.secheresse++;
     partie.reprise=themeQuestion;
-    partie.repriseType=themeQuestion==="probleme"?courant.type??null:null;
-    $("retour").innerHTML='<span class="faux">À reprendre.</span> '+(r.msg||pistes[themeQuestion])+'<div class="aide-passage">La prochaine question sera du même type.</div>';
+    const suite=s.aRattraper
+      ?`<div class="aide-passage rattrapage"><b>Rattrapage :</b> la prochaine question est du même type. Réussis-la sans aide et ta série reprend à ${ancienne+1}.</div>`
+      :'<div class="aide-passage">La prochaine question sera du même type.</div>';
+    const redescendre=s.erreursSuite>=3&&s.niveau>0
+      ?`<div class="redescendre">Ce niveau résiste ? Entraîne-toi un moment au niveau ${nomsNiveaux[s.niveau-1]}, puis reviens. Tes coupes restent gagnées. <button type="button" id="bRedescendre">Passer au niveau ${nomsNiveaux[s.niveau-1]}</button></div>`:"";
+    $("retour").innerHTML='<span class="faux">À reprendre.</span> '+(r.msg||pistes[themeQuestion])+`<div class="ligne-reponse"><b>Réponse attendue</b> ${courant.reponse}</div>`+suite+redescendre;
     montrerMethode();
   }
   terminerQuestion();
 }
-
 function terminerQuestion(){
   repondu=true;
   partie.questionOuverte=null;
-  $("question").querySelectorAll("input,select").forEach(e=>e.disabled=true);
+  $("question").querySelectorAll("input,select,button").forEach(e=>e.disabled=true);
   $("bValider").textContent="Question suivante";
   $("bNouveau").hidden=true;
   $("aidePassage").hidden=true;
@@ -1588,35 +1532,41 @@ function montrerMethode(){
     vueMethode=true;
     partie.questionOuverte.methode=true;
     suivi().serie=0;
+    suivi().aRattraper=0;
+    suivi().rattrapageFait=false;
     maj();
     sauvegarderProgression();
   }
   $("zoneMethode").innerHTML='<div class="methode">'+courant.methode+'</div>';
 }
-
 function abandonnerQuestion(){
-  if(!partie.questionOuverte||suivi().serie===0) return false;
+  const rattrapagePerdu=suivi().aRattraper>0;
+  suivi().aRattraper=0;
+  if(!partie.questionOuverte||suivi().serie===0){
+    if(rattrapagePerdu) suivi().rattrapageFait=false;
+    return rattrapagePerdu;
+  }
   suivi().serie=0;
+  suivi().rattrapageFait=false;
   return true;
 }
-
 function changerTheme(nouveau,placerFocus=true){
   if(nouveau===partie.mode) return;
   const interruption=abandonnerQuestion();
   partie.reprise=null;
-  partie.repriseType=null;
   partie.mode=nouveau;
   nouvelle(placerFocus);
   if(interruption) $("retour").textContent="La série du thème précédent repart à zéro.";
 }
-
 for(const bouton of boutonsTheme) bouton.addEventListener("click",()=>changerTheme(bouton.dataset.mode));
 $("themeMobile").addEventListener("change",()=>changerTheme($("themeMobile").value,false));
 $("niveau").addEventListener("change",()=>{
   suivi().niveau=Number($("niveau").value);
   partie.reprise=null;
-  partie.repriseType=null;
   suivi().serie=0;
+  suivi().aRattraper=0;
+  suivi().rattrapageFait=false;
+  suivi().erreursSuite=0;
   nouvelle();
 });
 $("bonusRapide").addEventListener("change",()=>{
@@ -1630,8 +1580,8 @@ $("bRepartir").addEventListener("click",()=>{
 });
 dialogueRepartir.addEventListener("close",()=>{
   if(dialogueRepartir.returnValue==="effacer"){
-    const {carnet}=partie;
-    Object.assign(partie,progressionInitiale(partie.bonusRapide),{carnet});
+    const {carnet,jours,dernierJour}=partie;
+    Object.assign(partie,progressionInitiale(partie.bonusRapide),{carnet,jours,dernierJour});
     nouvelle();
     $("retour").textContent="Tu repars de zéro.";
     $("theme").focus();
@@ -1639,14 +1589,22 @@ dialogueRepartir.addEventListener("close",()=>{
     $("bRepartir").focus();
   }
 });
-$("carnet").addEventListener("toggle",majCarnet);
 $("bValider").addEventListener("click",verifier);
+$("carnet").addEventListener("toggle",majCarnet);
+$("retour").addEventListener("click",e=>{
+  if(e.target.id!=="bRedescendre"||suivi().niveau===0) return;
+  $("niveau").value=String(suivi().niveau-1);
+  $("niveau").dispatchEvent(new Event("change"));
+  $("retour").textContent="Niveau "+nomsNiveaux[suivi().niveau]+". Tes coupes restent gagnées.";
+});
 $("bMethode").addEventListener("click",montrerMethode);
 $("bJoker").addEventListener("click",()=>{
   if(!courant||repondu||vueMethode||partie.jokers===0) return;
   partie.jokers--;
   instantCorrection=Date.now();
-  $("retour").innerHTML='<div class="gain">Joker utilisé. Ta série est conservée.</div><div class="ligne"><b>Réponse</b> '+courant.reponse+'</div>';
+  const s=suivi();
+  if(s.aRattraper>0){s.serie=s.aRattraper;s.aRattraper=0;s.rattrapageFait=true;}
+  $("retour").innerHTML='<div class="gain">Joker utilisé. Ta série est conservée.</div><div class="ligne-reponse"><b>Réponse</b> '+courant.reponse+'</div>';
   terminerQuestion();
   montrerMethode();
 });
@@ -1655,26 +1613,47 @@ $("bNouveau").addEventListener("click",()=>{
   nouvelle(true);
   if(interruption) $("retour").textContent="Tu as passé la question. Une nouvelle série commence.";
 });
-const memoriserSaisie=()=>{
+function memoriserSaisie(){
   if(!partie.questionOuverte) return;
-  partie.questionOuverte.saisie=[...$("question").querySelectorAll("input,select")].map(champ=>champ.value.slice(0,32));
+  partie.questionOuverte.saisie=[...$("question").querySelectorAll("input,select")].map(champ=>champ.value.slice(0,40));
   sauvegarderProgression();
-};
-$("question").addEventListener("input",memoriserSaisie);
+}
+$("question").addEventListener("input",e=>{
+  if(e.target.dataset?.type==="expr") apercu(e.target);
+  memoriserSaisie();
+});
 $("question").addEventListener("change",memoriserSaisie);
+// Touches : insérer au curseur sans fermer la saisie
+$("question").addEventListener("pointerdown",e=>{if(e.target.closest(".touche")) e.preventDefault();});
+$("question").addEventListener("click",e=>{
+  const touche=e.target.closest(".touche");
+  if(!touche||touche.disabled) return;
+  const champ=$(touche.dataset.cible);
+  if(!champ||champ.disabled) return;
+  const ins=touche.dataset.ins;
+  const debut=champ.selectionStart??champ.value.length, fin=champ.selectionEnd??champ.value.length;
+  champ.value=champ.value.slice(0,debut)+ins+champ.value.slice(fin);
+  champ.focus();
+  champ.setSelectionRange(debut+ins.length,debut+ins.length);
+  champ.dispatchEvent(new Event("input",{bubbles:true}));
+});
 $("question").addEventListener("keydown",e=>{
   if(e.key==="Enter"&&!e.isComposing&&e.target.matches('input[type="text"]')){
     e.preventDefault();
     verifier();
   }
 });
+if(new URLSearchParams(location.search).has("essai")) window.__applet={tirerQuestion,gens,themes:CONFIG.themes};
 if(partie.questionOuverte){
-  const {mode,niveau,graine,theme,sousType}=partie.questionOuverte;
-  courant=tirerQuestion(mode,niveau,graine,theme,sousType);
-  afficherQuestion();
+  const {mode,niveau,graine,theme}=partie.questionOuverte;
+  try{
+    courant=tirerQuestion(mode,niveau,graine,theme);
+    afficherQuestion();
+  }catch{nouvelle();}
 } else {
   nouvelle();
 }
+
 </script>
 </body>
 </html>
