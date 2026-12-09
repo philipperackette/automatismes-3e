@@ -104,6 +104,7 @@
   .expr i,.ligne i,.methode i,.consigne i{font-family:"Times New Roman",Times,serif;font-size:1.12em}
   sup{font-size:.7em;line-height:0}
   .fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 2px;line-height:1.15}
+  .fr>span{align-self:stretch;text-align:center} /* le trait de fraction couvre le plus long des deux termes */
   .fr>span:first-child{padding:0 3px}
   .fr>span:last-child{border-top:2px solid currentColor;padding:0 3px}
   .saisie{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px}
@@ -163,7 +164,7 @@
     .tableau input{width:3.1em;padding:4px 2px;font-size:1rem}
     .ligne{font-size:1.15rem}
   }
-.op-vert{color:var(--vert);font-weight:700}.deux-colonnes{display:flex;flex-wrap:wrap;gap:4px 28px}
+.op-vert{color:var(--vert);font-weight:700}.deux-colonnes{display:flex;flex-wrap:wrap;gap:4px 28px}.note{font-size:.85em;color:var(--inksoft)}
 </style>
 </head>
 <body>
@@ -233,7 +234,7 @@
 <p class="aide">Tu commences avec un joker. Il donne la réponse et garde ta série. Les réponses justes sans aide rapportent des points. Gagne des jokers avec les coupes, les étoiles d’or et toutes les 10 bonnes réponses (jusqu’à 3 jokers pour ces deux dernières). Après la coupe Or, chaque série de 10, 15, 20… bonnes réponses sans aide au niveau Défi rapporte une étoile d’or et une surprise. Après une erreur, réussis la question suivante sans aide : c’est le rattrapage, ta série reprend (une fois par série). Des surprises arrivent au fil des bonnes réponses. Objectif du jour : 10 bonnes réponses, avec ou sans méthode. Le bonus rapidité est facultatif. Tu as toujours le temps de finir ta question.</p>
 <p class="aide">Un nombre peut s’écrire en décimal (2,5), en fraction (5/2) ou en négatif avec la touche −. Pour une expression, utilise les touches sous la case : l’écriture lue par l’applet s’affiche dessous. Pour une décomposition, écris par exemple 2^3 × 3 × 5. La touche Entrée vérifie la réponse.</p>
 
-<footer class="aide"><span id="version">Version du 9 décembre 2026 · 2026120923</span></footer>
+<footer class="aide"><span id="version">Version du 9 décembre 2026 · 2026120924</span></footer>
 
 <script>
 "use strict";
@@ -1132,7 +1133,7 @@ function qGeometrie(niveau=1){
   return {theme:"Pythagore et Thalès",reponse:`MN = ${nb(mn)} cm`,
     html:`<p class="consigne">Dans un triangle ABC, M est sur [AB] et N sur [AC], et les droites (MN) et (BC) sont parallèles. On sait que AM = ${am} cm, AB = ${ab} cm et BC = ${bc} cm. Calculer MN.</p><div class="ligne">MN = ${champNombre("r1","longueur MN")} cm</div>`,
     corriger(){const x=lireNombre("r1");if(!x)return null;if(qeq(x,mn))return{ok:true};if(qeq(x,qdiv(qmul(qint(ab),qint(bc)),qint(am))))return{ok:false,msg:"Le rapport est inversé : MN est plus petit que BC, le coefficient de réduction est AM/AB."};if(qeq(x,qint(bc-(ab-am))))return{ok:false,msg:"Les longueurs ne se retranchent pas : elles sont proportionnelles."};return{ok:false};},
-    methode:`<p>Les droites (MN) et (BC) sont parallèles : d’après le théorème de Thalès, ${fr("AM","AB")} = ${fr("AN","AC")} = ${fr("MN","BC")}.</p><div class="ligne">${fr(am,ab)} = ${fr("MN",bc)}, donc MN = ${fr(`${am} × ${bc}`,ab)} = <b>${nb(mn)}</b> cm</div>`,
+    methode:`<p>Les droites (MN) et (BC) sont parallèles : d’après le théorème de Thalès, ${fr("AM","AB")} = ${fr("AN","AC")} = ${fr("MN","BC")}.</p><div class="ligne">${fr(am,ab)} = ${fr("MN",bc)}</div><div class="ligne">⇔ MN × ${ab} = ${am} × ${bc} <span class="note">(produits en croix)</span></div><div class="ligne">⇔ MN = ${fr(`${am} × ${bc}`,ab)} = ${fr(nb(qmul(D(am),D(bc))),ab)} = <b>${nb(mn)}</b> cm</div>`,
     essai:{saisie:[nbtxt(mn)],pieges:[{saisie:[nbtxt(qdiv(qmul(qint(ab),qint(bc)),qint(am)))]}]}};
 }
 
