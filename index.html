@@ -234,7 +234,7 @@
 <p class="aide">Tu commences avec un joker. Il donne la réponse et garde ta série. Les réponses justes sans aide rapportent des points. Gagne des jokers avec les coupes, les étoiles d’or et toutes les 10 bonnes réponses (jusqu’à 3 jokers pour ces deux dernières). Après la coupe Or, chaque série de 10, 15, 20… bonnes réponses sans aide au niveau Défi rapporte une étoile d’or et une surprise. Après une erreur, réussis la question suivante sans aide : c’est le rattrapage, ta série reprend (une fois par série). Des surprises arrivent au fil des bonnes réponses. Objectif du jour : 10 bonnes réponses, avec ou sans méthode. Le bonus rapidité est facultatif. Tu as toujours le temps de finir ta question.</p>
 <p class="aide">Un nombre peut s’écrire en décimal (2,5), en fraction (5/2) ou en négatif avec la touche −. Pour une expression, utilise les touches sous la case : l’écriture lue par l’applet s’affiche dessous. Pour une décomposition, écris par exemple 2^3 × 3 × 5. La touche Entrée vérifie la réponse.</p>
 
-<footer class="aide"><span id="version">Version du 9 décembre 2026 · 2026120924</span></footer>
+<footer class="aide"><span id="version">Version du 9 décembre 2026 · 2026120925</span></footer>
 
 <script>
 "use strict";
@@ -1083,11 +1083,11 @@ function qPourcentages(niveau=1){
   const hausse=pile();
   const k=qadd(qint(1),qdiv(qint(hausse?p:-p),qint(100)));
   if(t==="coef") return simple(`${hausse?"Augmenter":"Diminuer"} une quantité de ${p} % revient à la multiplier par quel nombre${QM}`,k,"",`1 ${hausse?"+":"−"} ${fr(p,100)} = 1 ${hausse?"+":"−"} ${nb(D(p/100))} = <b>${nb(k)}</b>`,[{v:D(p/100),m:`${nb(D(p/100))} donne seulement le montant de la variation. On l’${hausse?"ajoute à":"enlève de"} 1.`},{v:qadd(qint(1),D((hausse?-p:p)/100)),m:"Attention au sens : une hausse donne un coefficient supérieur à 1, une baisse un coefficient inférieur à 1."}]);
-  if(t==="appliquer"){const v=qint(choix([40,60,80,120,150,200,250]));const r=qmul(v,k);return simple(`Un prix de ${nb(v)} € ${hausse?"augmente":"baisse"} de ${p} %. Quel est le nouveau prix${QM}`,r,"€",`${nb(v)} × ${nb(k)} = <b>${nb(r)}</b> €`,[{v:qmul(v,D(p/100)),m:"C’est le montant de la variation. Multiplie plutôt par le coefficient."}]);}
-  if(t==="taux"){const v=qint(choix([40,50,80,120,200,250]));const r=qmul(v,k);return simple(`Un prix passe de ${nb(v)} € à ${nb(r)} €. Quel est le taux d’évolution, en pourcentage${QM}`,qint(hausse?p:-p),"%",`${fr(nb(r),nb(v))} = ${nb(k)} = 1 ${hausse?"+":"−"} ${nb(D(p/100))} : c’est une ${hausse?"hausse":"baisse"} de ${p} %, soit <b>${hausse?"+":"−"}${p} %</b>`,[{v:qint(hausse?-p:p),m:"Attention au signe : une baisse donne un taux négatif."},{v:qsub(r,v),m:"C’est la variation en euros. Rapporte-la au prix de départ."}],["−"]);}
-  if(t==="initial"){const v=qint(choix([40,60,80,120,200,250]));const r=qmul(v,k);return simple(`Après une ${hausse?"hausse":"baisse"} de ${p} %, un article coûte ${nb(r)} €. Quel était son prix avant la ${hausse?"hausse":"baisse"}${QM}`,v,"€",`On divise par le coefficient : ${nb(r)} ÷ ${nb(k)} = <b>${nb(v)}</b> €`,[{v:qmul(r,qadd(qint(1),D((hausse?-p:p)/100))),m:`Appliquer une ${hausse?"baisse":"hausse"} de ${p} % au nouveau prix ne permet pas de revenir au prix de départ : on divise par ${nb(k)}.`}]);}
+  if(t==="appliquer"){const v=qint(choix([40,60,80,120,150,200,250]));const r=qmul(v,k);return simple(`Un prix de ${nb(v)} € ${hausse?"augmente":"baisse"} de ${p} %. Quel est le nouveau prix${QM}`,r,"€",`${nb(v)} € × ${nb(k)} = <b>${nb(r)} €</b>`,[{v:qmul(v,D(p/100)),m:"C’est le montant de la variation. Multiplie plutôt par le coefficient."}]);}
+  if(t==="taux"){const v=qint(choix([40,50,80,120,200,250]));const r=qmul(v,k);return simple(`Un prix passe de ${nb(v)} € à ${nb(r)} €. Quel est le taux d’évolution, en pourcentage${QM}`,qint(hausse?p:-p),"%",`${fr(`${nb(r)} €`,`${nb(v)} €`)} = ${nb(k)} = 1 ${hausse?"+":"−"} ${nb(D(p/100))} : c’est une ${hausse?"hausse":"baisse"} de ${p} %, soit <b>${hausse?"+":"−"}${p} %</b>`,[{v:qint(hausse?-p:p),m:"Attention au signe : une baisse donne un taux négatif."},{v:qsub(r,v),m:"C’est la variation en euros. Rapporte-la au prix de départ."}],["−"]);}
+  if(t==="initial"){const v=qint(choix([40,60,80,120,200,250]));const r=qmul(v,k);return simple(`Après une ${hausse?"hausse":"baisse"} de ${p} %, un article coûte ${nb(r)} €. Quel était son prix avant la ${hausse?"hausse":"baisse"}${QM}`,v,"€",`On divise par le coefficient : ${nb(r)} € ÷ ${nb(k)} = <b>${nb(v)} €</b>`,[{v:qmul(r,qadd(qint(1),D((hausse?-p:p)/100))),m:`Appliquer une ${hausse?"baisse":"hausse"} de ${p} % au nouveau prix ne permet pas de revenir au prix de départ : on divise par ${nb(k)}.`}]);}
   const v=qint(choix([100,200,50,80]));const r=qmul(qmul(v,k),qadd(qint(1),qdiv(qint(hausse?-p:p),qint(100))));
-  return simple(`Un prix de ${nb(v)} € ${hausse?"augmente":"baisse"} de ${p} %, puis ${hausse?"baisse":"augmente"} de ${p} %. Quel est le prix final${QM}`,r,"€",`${nb(v)} × ${nb(k)} × ${nb(qadd(qint(1),qdiv(qint(hausse?-p:p),qint(100))))} = <b>${nb(r)}</b> €`,[{v,m:"Les deux évolutions ne portent pas sur le même prix : on ne revient pas au prix de départ."}]);
+  return simple(`Un prix de ${nb(v)} € ${hausse?"augmente":"baisse"} de ${p} %, puis ${hausse?"baisse":"augmente"} de ${p} %. Quel est le prix final${QM}`,r,"€",`${nb(v)} € × ${nb(k)} × ${nb(qadd(qint(1),qdiv(qint(hausse?-p:p),qint(100))))} = <b>${nb(r)} €</b>`,[{v,m:"Les deux évolutions ne portent pas sur le même prix : on ne revient pas au prix de départ."}]);
   function simple(texte,res,unite,calcul,pieges,touches=[]){
     return {theme:"Pourcentages",reponse:`${nb(res)} ${unite}`,
       html:`<p class="consigne">${texte}</p><div class="ligne">${champNombre("r1","réponse",{touches})} ${unite}</div>`,
@@ -1115,8 +1115,8 @@ function qGeometrie(niveau=1){
         if(t==="cote"&&qeq(x,qint(h*h-p1*p1)))return{ok:false,msg:`${h*h-p1*p1} est ${A}${C}². Il reste à prendre la racine carrée.`};
         return{ok:false,msg:t==="cote"?`L’hypoténuse est ${B}${C}, le côté opposé à l’angle droit : ${A}${C}² = ${B}${C}² − ${A}${B}².`:`L’hypoténuse ${B}${C} est le côté opposé à l’angle droit : ${B}${C}² = ${A}${B}² + ${A}${C}².`};},
       methode:`<p>Le triangle est rectangle en ${A} : d’après le théorème de Pythagore, ${B}${C}² = ${A}${B}² + ${A}${C}².</p>
-        <div class="ligne">${t==="hyp"?`${B}${C}² = ${p1}² + ${p2}² = ${p1*p1} + ${p2*p2} = ${h*h}`:`${A}${C}² = ${h}² − ${p1}² = ${h*h} − ${p1*p1} = ${p2*p2}`}</div>
-        <div class="ligne">${cherche} = √${res*res} = <b>${res}</b> cm</div>`,
+        <div class="ligne">${t==="hyp"?`${B}${C}² = (${p1} cm)² + (${p2} cm)² = ${p1*p1} cm² + ${p2*p2} cm² = ${h*h} cm²`:`${A}${C}² = ${B}${C}² − ${A}${B}² = (${h} cm)² − (${p1} cm)² = ${h*h} cm² − ${p1*p1} cm² = ${p2*p2} cm²`}</div>
+        <div class="ligne">${cherche} = √${res*res} cm = <b>${res} cm</b></div>`,
       essai:{saisie:[String(res)],pieges:[{saisie:[String(t==="hyp"?p1*p1+p2*p2:h*h-p1*p1)]}]}};
   }
   if(t==="reciproque"){
@@ -1124,7 +1124,7 @@ function qGeometrie(niveau=1){
     return {theme:"Pythagore et Thalès",reponse:rect?"oui":"non",
       html:`<p class="consigne">Un triangle ${A}${B}${C} a pour côtés ${A}${B} = ${p1} cm, ${A}${C} = ${p2} cm et ${B}${C} = ${c3} cm. Est-il rectangle${QM}</p><div class="ligne">${menu("r1","rectangle",["oui","non"],"Choisis oui ou non.")}</div>`,
       corriger(){const v=valeurChamp("r1");if(!v)return null;if((v==="oui")===rect)return{ok:true};return{ok:false,msg:`Compare le carré du plus grand côté, ${c3*c3}, à la somme des carrés des deux autres, ${p1*p1+p2*p2}.`};},
-      methode:`<p>Le plus grand côté est ${B}${C}. ${B}${C}² = ${c3*c3} et ${A}${B}² + ${A}${C}² = ${p1*p1} + ${p2*p2} = ${p1*p1+p2*p2}.</p><p>${rect?"Les deux résultats sont égaux : d’après la réciproque du théorème de Pythagore, le triangle est <b>rectangle</b> en "+A+".":"Les deux résultats sont différents : d’après le théorème de Pythagore (contraposée), le triangle <b>n’est pas rectangle</b>."}</p>`,
+      methode:`<p>Le plus grand côté est [${B}${C}].</p><div class="ligne">D’une part, ${B}${C}² = (${c3} cm)² = ${c3*c3} cm².</div><div class="ligne">D’autre part, ${A}${B}² + ${A}${C}² = (${p1} cm)² + (${p2} cm)² = ${p1*p1} cm² + ${p2*p2} cm² = ${p1*p1+p2*p2} cm².</div><div class="ligne">On constate que ${B}${C}² ${rect?"=":"≠"} ${A}${B}² + ${A}${C}².</div><p>${rect?"Donc, d’après la réciproque du théorème de Pythagore, le triangle est <b>rectangle</b> en "+A+".":"Donc, d’après la contraposée du théorème de Pythagore, le triangle <b>n’est pas rectangle</b>."}</p>`,
       essai:{saisie:[rect?"oui":"non"],pieges:[{saisie:[rect?"non":"oui"]}]}};
   }
   // Thalès : (MN) // (BC), M sur [AB], N sur [AC]
@@ -1133,7 +1133,7 @@ function qGeometrie(niveau=1){
   return {theme:"Pythagore et Thalès",reponse:`MN = ${nb(mn)} cm`,
     html:`<p class="consigne">Dans un triangle ABC, M est sur [AB] et N sur [AC], et les droites (MN) et (BC) sont parallèles. On sait que AM = ${am} cm, AB = ${ab} cm et BC = ${bc} cm. Calculer MN.</p><div class="ligne">MN = ${champNombre("r1","longueur MN")} cm</div>`,
     corriger(){const x=lireNombre("r1");if(!x)return null;if(qeq(x,mn))return{ok:true};if(qeq(x,qdiv(qmul(qint(ab),qint(bc)),qint(am))))return{ok:false,msg:"Le rapport est inversé : MN est plus petit que BC, le coefficient de réduction est AM/AB."};if(qeq(x,qint(bc-(ab-am))))return{ok:false,msg:"Les longueurs ne se retranchent pas : elles sont proportionnelles."};return{ok:false};},
-    methode:`<p>Les droites (MN) et (BC) sont parallèles : d’après le théorème de Thalès, ${fr("AM","AB")} = ${fr("AN","AC")} = ${fr("MN","BC")}.</p><div class="ligne">${fr(am,ab)} = ${fr("MN",bc)}</div><div class="ligne">⇔ MN × ${ab} = ${am} × ${bc} <span class="note">(produits en croix)</span></div><div class="ligne">⇔ MN = ${fr(`${am} × ${bc}`,ab)} = ${fr(nb(qmul(D(am),D(bc))),ab)} = <b>${nb(mn)}</b> cm</div>`,
+    methode:`<p>Les droites (MN) et (BC) sont parallèles : d’après le théorème de Thalès, ${fr("AM","AB")} = ${fr("AN","AC")} = ${fr("MN","BC")}.</p><div class="ligne">${frh(`${am} cm`,`${ab} cm`)} = ${frh("MN",`${bc} cm`)}</div><div class="ligne">⇔ MN × ${ab} cm = ${am} cm × ${bc} cm <span class="note">(produits en croix)</span></div><div class="ligne">⇔ MN = ${frh(`${am} cm × ${bc} cm`,`${ab} cm`)} = ${frh(`${nb(qmul(D(am),D(bc)))} cm²`,`${ab} cm`)} = <b>${nb(mn)} cm</b></div>`,
     essai:{saisie:[nbtxt(mn)],pieges:[{saisie:[nbtxt(qdiv(qmul(qint(ab),qint(bc)),qint(am)))]}]}};
 }
 
