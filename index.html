@@ -163,7 +163,7 @@
     .tableau input{width:3.1em;padding:4px 2px;font-size:1rem}
     .ligne{font-size:1.15rem}
   }
-
+.op-vert{color:var(--vert);font-weight:700}.deux-colonnes{display:flex;flex-wrap:wrap;gap:4px 28px}
 </style>
 </head>
 <body>
@@ -233,7 +233,7 @@
 <p class="aide">Tu commences avec un joker. Il donne la réponse et garde ta série. Les réponses justes sans aide rapportent des points. Gagne des jokers avec les coupes, les étoiles d’or et toutes les 10 bonnes réponses (jusqu’à 3 jokers pour ces deux dernières). Après la coupe Or, chaque série de 10, 15, 20… bonnes réponses sans aide au niveau Défi rapporte une étoile d’or et une surprise. Après une erreur, réussis la question suivante sans aide : c’est le rattrapage, ta série reprend (une fois par série). Des surprises arrivent au fil des bonnes réponses. Objectif du jour : 10 bonnes réponses, avec ou sans méthode. Le bonus rapidité est facultatif. Tu as toujours le temps de finir ta question.</p>
 <p class="aide">Un nombre peut s’écrire en décimal (2,5), en fraction (5/2) ou en négatif avec la touche −. Pour une expression, utilise les touches sous la case : l’écriture lue par l’applet s’affiche dessous. Pour une décomposition, écris par exemple 2^3 × 3 × 5. La touche Entrée vérifie la réponse.</p>
 
-<footer class="aide"><span id="version">Version du 9 décembre 2026 · 2026120921</span></footer>
+<footer class="aide"><span id="version">Version du 9 décembre 2026 · 2026120923</span></footer>
 
 <script>
 "use strict";
@@ -654,6 +654,118 @@ function analyseProduit(a){ // produit d'au moins deux facteurs non numériques 
   return nonNum.length>=1&&a.facteurs.length>=2&&a.facteurs.every(f=>["num","var","pow","par"].includes(f.e.k)&&(f.e.k!=="pow"||f.e.b.k!=="par"||true));
 }
 
+// ---------- Calcul détaillé, étape par étape (conventions de Philippe) ----------
+// Une priorité par ligne : parenthèses, puissances, × et ÷, « soustraire, c'est ajouter l'opposé », puis + et −.
+function etapesCalcul(src){
+  const estNb=x=>x.k==="num"||(x.k==="par"&&x.e.k==="neg"&&x.e.e.k==="num");
+  const estNbHaut=x=>estNb(x)||(x.k==="neg"&&x.e.k==="num");
+  const val=x=>poly(x)[""]||qint(0);
+  const noeud=(q,ctx)=>{const abs={k:"num",q:Q(Math.abs(q.n),q.d)};if(q.n>=0)return abs;
+    return ctx==="haut"||ctx==="par"?{k:"neg",e:abs}:{k:"par",e:{k:"neg",e:abs}};};
+  // remplace dans l'arbre, avec le contexte de chaque nœud ; f(x,ctx) renvoie un nœud ou null
+  let change=false;
+  function map(x,ctx,f){
+    const r=f(x,ctx); if(r){change=true;return r;}
+    switch(x.k){
+      case "par": {const e=map(x.e,"par",f);
+        if(e.k==="num") return e;                       // (5) → 5
+        return {k:"par",e};}
+      case "neg": return {k:"neg",e:map(x.e,"neg",f)};
+      case "pow": return {k:"pow",b:map(x.b,"base",f),e:x.e};
+      case "prod": return {k:"prod",facteurs:x.facteurs.map(t=>({op:t.op,e:map(t.e,"facteur",f)}))};
+      case "somme": {
+        const termes=x.termes.map((t,i)=>{let e=map(t.e,i===0&&t.s<0?"neg":"terme",f),s=t.s;
+          if(i===0&&e.k==="par"&&e.e.k==="neg"&&e.e.e.k==="num"&&estNb(t.e)===false){e=e.e.e;s=-s;} // premier terme négatif sans parenthèses
+          return {s,e};});
+        return {k:"somme",termes};}
+    }
+    return x;
+  }
+  const passes=[
+    // 1. contenu des parenthèses (une étape à l'intérieur)
+    (x,ctx)=>{ if(x.k!=="par"||estNb(x)||x.e.k==="num") return null;
+      const interieur=uneEtape(x.e); if(!interieur) return null;
+      if(estNbHaut(interieur)){const q=val(interieur);return ctx==="haut"?noeud(q,"haut"):noeud(q,ctx==="terme"||ctx==="facteur"||ctx==="base"?ctx:"terme");}
+      return {k:"par",e:interieur}; },
+    // 2a. une puissance s'écrit d'abord comme un produit : (−4)² = (−4) × (−4)
+    (x,ctx)=>{ if(x.k!=="pow"||!estNb(x.b)||x.e>3) return null;
+      const prod={k:"prod",facteurs:Array.from({length:x.e},(_,i)=>({op:i===0?null:"*",e:x.b}))};
+      return ctx==="neg"||ctx==="base"?{k:"par",e:prod}:prod; },
+    // 2b. puissances d'exposant plus grand
+    (x,ctx)=>x.k==="pow"&&estNb(x.b)?noeud(val(x),ctx):null,
+    // 3. produits et quotients
+    (x,ctx)=>x.k==="prod"&&x.facteurs.every(t=>estNb(t.e))?noeud(val(x),ctx):null,
+    // 4. soustraire un nombre négatif, c'est ajouter son opposé
+    (x)=>{ if(x.k!=="somme"||!x.termes.some((t,i)=>i>0&&t.s<0&&t.e.k==="par"&&t.e.e.k==="neg")) return null;
+      return {k:"somme",termes:x.termes.map((t,i)=>i>0&&t.s<0&&t.e.k==="par"&&t.e.e.k==="neg"?{s:1,e:t.e.e.e}:t)}; },
+    // 5. sommes
+    (x,ctx)=>x.k==="somme"&&x.termes.every(t=>estNb(t.e))?noeud(val(x),ctx):null,
+    // 6. opposé d'un nombre
+    (x,ctx)=>x.k==="neg"&&(x.e.k==="neg"||(x.e.k==="par"&&x.e.e.k==="neg"))&&(x.e.k==="neg"?x.e.e:x.e.e.e).k==="num"?(x.e.k==="neg"?x.e.e:x.e.e.e):null,
+  ];
+  function uneEtape(x){
+    for(const p of passes){change=false;const r=map(x,"haut",p);if(change)return r;}
+    return null;
+  }
+  let a=parseExpr(src);const lignes=[];
+  for(let i=0;i<12&&!estNbHaut(a);i++){const r=uneEtape(a);if(!r)break;a=r;lignes.push(rendu(a));}
+  return lignes;
+}
+
+// Affichage d'une suite d'étapes : « = … » une par ligne, la dernière en gras.
+function lignesEgal(lignes){lignes=lignes.filter((l,i)=>i===0||l!==lignes[i-1]);return lignes.map((l,i)=>`<div class="ligne">= ${i===lignes.length-1?`<b>${l}</b>`:l}</div>`).join("");}
+const vert=t=>`<span class="op-vert">${t}</span>`;
+// Opération écrite dans les deux membres (convention de Philippe) : « − 3x », « + 5 »…
+function opTerme(coef,lettre=""){const a=Math.abs(coef);return vert(`${coef>0?"−":"+"} ${lettre&&a===1?"":a}${lettre?it(lettre):""}`);}
+// Résolution détaillée de ax + b = cx + d (c peut valoir 0), avec ⇔ en marge et S = {…}.
+function resolutionAffine(a,b,c,d,avecS=true){ // a, c entiers ; b, d rationnels
+  const L=[];const e=(A,B)=>m(ecrirePoly(padd({x1:qint(A)},{"":B}))||"0");
+  const ex=A=>m(ecrirePoly({x1:qint(A)}));
+  L.push(`${e(a,b)} = ${c===0?nbq(d):e(c,d)}`);
+  if(c!==0){
+    L.push(`⇔ ${e(a,b)} ${opTerme(c,"x")} = ${e(c,d)} ${opTerme(c,"x")}`);
+    L.push(`⇔ ${e(a-c,b)} = ${nbq(d)}`);
+  }
+  const A=a-c;
+  if(b.n!==0){
+    L.push(`⇔ ${e(A,b)} ${vert(`${b.n>0?"−":"+"} ${nb(Q(Math.abs(b.n),b.d))}`)} = ${nbq(d)} ${vert(`${b.n>0?"−":"+"} ${nb(Q(Math.abs(b.n),b.d))}`)}`);
+    L.push(`⇔ ${ex(A)} = ${nbq(qsub(d,b))}`);
+  }
+  const r=qsub(d,b),s=qdiv(r,qint(A));
+  if(A!==1){
+    L.push(`⇔ ${frh(ex(A),vert(nb(qint(A))))} = ${frh(nb(r),vert(nb(qint(A))))}`);
+  }
+  L.push(`⇔ ${it("x")} = ${nbq(s)}`);
+  const LL=L.filter((l,i)=>i===0||l.replace(/<[^>]+>/g,"")!==L[i-1].replace(/<[^>]+>/g,""));
+  return {html:LL.map(l=>`<div class="ligne">${l}</div>`).join("")+(avecS?`<div class="ligne">${it("S")} = {<b>${nbq(s)}</b>}</div>`:""),s};
+}
+const frh=(n,d)=>{const lab=s=>String(s).replace(/<[^>]+>/g,"").replace(/"/g,"");return `<span class="fr" role="math" aria-label="${lab(n)} sur ${lab(d)}"><span>${n}</span><span>${d}</span></span>`;};
+// Fractions : affichage et étapes d'un calcul à deux opérandes.
+const FQ=q=>qestEntier(q)?nb(q):(q.n<0?"−":"")+fr(Math.abs(q.n),q.d);
+const FP=q=>q.n<0?`(${FQ(q)})`:FQ(q);
+const pn=n=>n<0?`(−${-n})`:String(n);
+function etapesFraction(x,op,y,avant="",apres=""){ // op : "+", "−", "×", "÷" ; renvoie {lignes, r}
+  const apresOp=/[+−×÷] $/.test(avant);
+  const w=(s,neg=false)=>avant+(neg&&apresOp?`(${s})`:s)+apres;const L=[];let r;
+  if(op==="÷"){const inv=Q(y.d*(y.n<0?-1:1),Math.abs(y.n));L.push(w(`${FP(x)} × ${FP(inv)}`));const k=etapesFraction(x,"×",inv,avant,apres);return {lignes:[...L,...k.lignes],r:k.r};}
+  if(op==="×"){r=qmul(x,y);const pn2=x.n*y.n,pd=x.d*y.d;L.push(w(fr(`${pn(x.n)} × ${pn(y.n)}`,`${x.d} × ${y.d}`)));if(pgcd(Math.abs(pn2),pd)!==1&&pn2!==0)L.push(w((pn2<0?"−":"")+fr(Math.abs(pn2),pd),pn2<0));}
+  else{
+    const D=ppcm(x.d,y.d),nx=x.n*D/x.d,ny=y.n*D/y.d;
+    if(x.d!==D||y.d!==D) L.push(w(`${(nx<0?"−":"")+fr(Math.abs(nx),D)} ${op} ${ny<0?`(−${fr(-ny,D)})`:fr(ny,D)}`));
+    L.push(w(fr(`${pn(nx)} ${op} ${pn(ny)}`,D)));
+    const num=op==="+"?nx+ny:nx-ny;r=Q(num,D);
+    if(pgcd(Math.abs(num),D)!==1&&num!==0) L.push(w((num<0?"−":"")+fr(Math.abs(num),D),num<0));
+  }
+  L.push(w(FQ(r),r.n<0));
+  return {lignes:L,r};
+}
+// Décomposition en facteurs premiers, une division à la fois.
+function etapesDecomposition(n){
+  const L=[];let reste=n;const fs=[];
+  for(let d=2;reste>1;){if(reste%d===0){fs.push(d);reste/=d;L.push(m([...fs,...(reste>1?[reste]:[])].join("*")));}else d++;}
+  return L;
+}
+
 // ---------- 1. Relatifs et priorités ----------
 function qRelatifs(niveau=1){
   let src;
@@ -668,7 +780,7 @@ function qRelatifs(niveau=1){
   return {theme:"Relatifs et priorités",reponse:nb(res),
     html:`<p class="consigne">Calculer sans calculatrice.</p><div class="ligne">${m(src)} = ${champNombre("r1","résultat",{touches:["−"]})}</div>`,
     corriger(){const x=lireNombre("r1");if(!x)return null;if(qeq(x,res))return{ok:true};for(const p of pieges)if(qeq(x,p.v))return{ok:false,msg:p.msg};return{ok:false};},
-    methode:`<p>Priorités : parenthèses, puissances, multiplications et divisions, puis additions et soustractions. Règle des signes pour × et ÷.</p><div class="ligne">${m(src)}</div>${etapesNum(src)}<div class="ligne">= <b>${nb(res)}</b></div>`,
+    methode:`<p>Priorités : parenthèses, puissances, multiplications et divisions, puis additions et soustractions. Règle des signes pour × et ÷.</p><div class="ligne">${m(src)}</div>${lignesEgal(etapesCalcul(src))}`,
     essai:{saisie:[nbtxt(res)],pieges:pieges.filter(p=>!qeq(p.v,res)).map(p=>({saisie:[nbtxt(p.v)]}))}};
 }
 function etapesNum(src){ // détaille les produits, quotients et puissances d'une somme
@@ -691,6 +803,16 @@ function qFractions(niveau=1){
   let res;try{res=P(src)[""]||qint(0);}catch{res=qint(0);}
   const exigeIrr=niveau>0;
   const affiche=afficherFractions(src);
+  const E=etapesFraction,A=ecrire(a),B=ecrire(b),C=ecrire(c);let etapesFr=[];
+  if(src===`${A}+${B}`)etapesFr=E(a,"+",b).lignes;
+  else if(src===`${A}-${B}`)etapesFr=E(a,"−",b).lignes;
+  else if(src===`${A}*${B}`)etapesFr=E(a,"×",b).lignes;
+  else if(src===`${A}/(${B})`)etapesFr=E(a,"÷",b).lignes;
+  else if(/^\d+-/.test(src)){etapesFr=E(qint(Number(src.match(/^\d+/)[0])),"−",a).lignes;}
+  else if(src===`${A}+${B}*${C}`){const p=E(b,"×",c,`${FQ(a)} + `,"");etapesFr=[...p.lignes,...E(a,"+",p.r).lignes];}
+  else if(src.startsWith("(1-")){const aa=Q(Math.abs(a.n),a.d),bb=Q(Math.abs(b.n),b.d),p=E(qint(1),"−",aa,"(",`) ÷ ${FQ(bb)}`);etapesFr=[...p.lignes,...E(p.r,"÷",bb).lignes];}
+  else if(src===`${A}/(${B})-${C}`){const p=E(a,"÷",b,"",` − ${FP(c)}`);etapesFr=[...p.lignes,...E(p.r,"−",c).lignes];}
+  if(!etapesFr.length)etapesFr=[frq(res)];
   const pieges=[];
   if(src.includes("+")&&!src.includes("*")&&!src.includes("/(")){pieges.push({v:Q(a.n+b.n,a.d+b.d),msg:"On n’additionne pas les dénominateurs : on écrit d’abord les fractions avec le même dénominateur."});}
   if(/\/\(/.test(src)&&niveau===1){pieges.push({v:qmul(a,b),msg:"Diviser par une fraction, c’est multiplier par son inverse."});}
@@ -707,7 +829,7 @@ function qFractions(niveau=1){
       if(qeq(x,Q(-res.n,res.d)))return{ok:false,msg:"Vérifie le signe."};
       return{ok:false};
     },
-    methode:`<ul class="etapes"><li>Addition, soustraction : même dénominateur, puis on ajoute les numérateurs.</li><li>Multiplication : numérateurs entre eux, dénominateurs entre eux.</li><li>Division : on multiplie par l’inverse.</li></ul><div class="ligne">${affiche} = <b>${frq(res)}</b></div>`,
+    methode:`<ul class="etapes"><li>Addition, soustraction : même dénominateur, puis on ajoute les numérateurs.</li><li>Multiplication : numérateurs entre eux, dénominateurs entre eux.</li><li>Division : on multiplie par l’inverse.</li></ul><div class="ligne">${affiche}</div>${lignesEgal(etapesFr)}`,
     essai:{saisie:[nbtxt(res).includes("/")?`${res.n}/${res.d}`:nbtxt(res)],pieges:[...pieges.filter(p=>!qeq(p.v,res)).map(p=>({saisie:[`${p.v.n}/${p.v.d}`]})),...(exigeIrr&&res.n!==0?[{saisie:[`${2*res.n}/${2*res.d}`]}]:[])]}};
 }
 function afficherFractions(src){
@@ -843,18 +965,18 @@ function qFactoriser(niveau=1){
   const k=alea(2,9),a=alea(1,9),b=alea(2,9);
   if(niveau===0){
     const v=choix(["num","x","x2"]);
-    if(v==="num"){depart=`${k*b}x+${k*a}`;cible=`${k}(${b}x+${a})`;if(pgcd(b,a)>1){const g=pgcd(b,a);cible=`${k*g}(${b/g}x+${a/g})`;}}
-    if(v==="x"){depart=`x^2+${a}x`;cible=`x(x+${a})`;pieges.push({src:`x(x+${a}x)`,msg:"Divise chaque terme par le facteur commun x."});}
-    if(v==="x2"){depart=`${k}x^2-${k*a}x`;cible=`${k}x(x-${a})`;}
+    if(v==="num"){depart=`${k*b}x+${k*a}`;cible=`${k}(${b}x+${a})`;if(pgcd(b,a)>1){const g=pgcd(b,a);cible=`${k*g}(${b/g}x+${a/g})`;}const G=Number(cible.match(/^\d+/)[0]);etape=[`${G}*${k*b/G}x+${G}*${k*a/G}`];}
+    if(v==="x"){depart=`x^2+${a}x`;cible=`x(x+${a})`;etape=[`x*x+${a}*x`];pieges.push({src:`x(x+${a}x)`,msg:"Divise chaque terme par le facteur commun x."});}
+    if(v==="x2"){depart=`${k}x^2-${k*a}x`;cible=`${k}x(x-${a})`;etape=[`${k}*x*x-${k}*x*${a}`];}
   } else if(niveau===1){
     const v=choix(["diff","diff2","commun"]);
-    if(v==="diff"){depart=`x^2-${a*a}`;cible=`(x-${a})(x+${a})`;pieges.push({src:`(x-${a})^2`,msg:`(x − ${a})² = x² − ${2*a}x + ${a*a} : ce n’est pas la même expression. Utilise a² − b² = (a − b)(a + b).`});}
-    if(v==="diff2"){depart=`${b*b}x^2-${a*a}`;cible=`(${b}x-${a})(${b}x+${a})`;}
-    if(v==="commun"){depart=`(x+${a})(x+${b})+${k}(x+${a})`;cible=`(x+${a})(x+${b+k})`;}
+    if(v==="diff"){depart=`x^2-${a*a}`;cible=`(x-${a})(x+${a})`;etape=[`x^2-${a}^2`];ab=["x",`${a}`];pieges.push({src:`(x-${a})^2`,msg:`(x − ${a})² = x² − ${2*a}x + ${a*a} : ce n’est pas la même expression. Utilise a² − b² = (a − b)(a + b).`});}
+    if(v==="diff2"){depart=`${b*b}x^2-${a*a}`;cible=`(${b}x-${a})(${b}x+${a})`;etape=[`(${b}x)^2-${a}^2`];ab=[`${b}x`,`${a}`];}
+    if(v==="commun"){depart=`(x+${a})(x+${b})+${k}(x+${a})`;cible=`(x+${a})(x+${b+k})`;etape=[`(x+${a})(x+${b})+(x+${a})*${k}`,`(x+${a})((x+${b})+${k})`];}
   } else {
     // 3e : seule identité au programme, a² − b² = (a − b)(a + b) (Philippe, 9/12) ; plus de x² + 2ax + a².
     const v=choix(["commun2","diff3","diff4"]);
-    if(v==="commun2"){depart=`(x+${a})^2+(x+${a})(x-${b})`;cible=`(x+${a})(2x+${a-b})`.replace("+-","-").replace("+0)",")");}
+    if(v==="commun2"){depart=`(x+${a})^2+(x+${a})(x-${b})`;cible=`(x+${a})(2x+${a-b})`.replace("+-","-").replace("+0)",")");etape=[`(x+${a})(x+${a})+(x+${a})(x-${b})`,`(x+${a})((x+${a})+(x-${b}))`,`(x+${a})(x+${a}+x-${b})`];}
     if(v==="diff3"){depart=`(x+${a})^2-${b*b}`;cible=`(x+${a-b})(x+${a+b})`.replace("+-","-").replace("+0)",")");
       etape=[`(x+${a})^2-${b}^2`,`((x+${a})-${b})((x+${a})+${b})`];ab=[`x+${a}`,`${b}`];}
     if(v==="diff4"){const bb=b===a?b+1:b; // a = b donnerait 4ax, sans facteur entre parenthèses
@@ -872,7 +994,7 @@ function qFactoriser(niveau=1){
       return{ok:false,msg:"Développe ta réponse : tu dois retrouver l’expression de départ."};
     },
     methode:`<p>${/\^2-\d+$|\)\^2-/.test(depart)||/^\d+x\^2-\d+$/.test(depart)?"On reconnaît une différence de deux carrés : a² − b² = (a − b)(a + b).":"On repère le facteur commun à tous les termes, puis on le met en facteur."}</p>
-      ${ab?`<p>Avec a = ${m(ab[0])} et b = ${m(ab[1])}. Les parenthèses autour de a et de b protègent les signes.</p>`:""}<div class="ligne">${m(depart)} = ${etape.map(e=>m(e)+" = ").join("")}<b>${m(cible)}</b></div><p>Contrôle : en développant ${m(cible)}, on retrouve ${m(ecrirePoly(p))}.</p>`,
+      ${ab?`<p>Avec a = ${m(ab[0])} et b = ${m(ab[1])}${/[+-]/.test(ab[0]+ab[1])?". Les parenthèses autour de a et de b protègent les signes.":"."}</p>`:""}<div class="ligne">${m(depart)} = ${etape.map(e=>m(e)+" = ").join("")}<b>${m(cible)}</b></div><p>Contrôle : en développant ${m(cible)}, on retrouve ${m(ecrirePoly(p))}.</p>`,
     essai:{saisie:[cible],pieges:[{saisie:[ecrirePoly(p)]},...pieges.map(q=>({saisie:[q.src]}))]}};
 }
 
@@ -884,10 +1006,11 @@ function qEquations(niveau=1){
       let a,b,c;do{a=nz(-9,9);b=nz(-9,9);c=choix([1,1,2,3]);}while(qeq(Q(a,c),qint(-b)));
       const eq=`(${c===1?"":c}x${a<0?"+"+(-a):"-"+a})(x${b<0?"-"+(-b):"+"+b})=0`;
       const s1=Q(a,c),s2=qint(-b);
-      return deux(`Résoudre l’équation produit nul ${m(eq)}.`,[s1,s2],`<p>Un produit est nul si, et seulement si, l’un de ses facteurs est nul.</p><div class="ligne">${m(eq.split("=")[0].match(/\(([^)]+)\)/g)[0].slice(1,-1)+"=0")} ou ${m(eq.split("=")[0].match(/\(([^)]+)\)/g)[1].slice(1,-1)+"=0")}</div><p>Solutions : <b>${nbq(s1)}</b> et <b>${nbq(s2)}</b>.</p>`);
+      const f1=resolutionAffine(c,qint(-a),0,qint(0),false),f2=resolutionAffine(1,qint(b),0,qint(0),false);
+      return deux(`Résoudre l’équation produit nul ${m(eq)}.`,[s1,s2],`<p>Un produit est nul si, et seulement si, l’un de ses facteurs est nul : on résout deux équations.</p><div class="ligne">${m(eq)} ⇔ ${m(`${c===1?"":c}x${a<0?"+"+(-a):"-"+a}=0`)} ou ${m(`x${b<0?"-"+(-b):"+"+b}=0`)}</div><div class="deux-colonnes"><div>${f1.html}</div><div>${f2.html}</div></div><div class="ligne">${it("S")} = {<b>${[s1,s2].sort((u,v)=>u.n/u.d-v.n/v.d).map(nbq).join(" ; ")}</b>}</div>`);
     }
     const r=alea(2,12);
-    return deux(`Résoudre l’équation ${m(`x^2=${r*r}`)}.`,[qint(r),qint(-r)],`<p>Un nombre et son opposé ont le même carré : ${m(`x^2=${r*r}`)} a deux solutions.</p><p><b>${r}</b> et <b>−${r}</b>.</p>`,`N’oublie pas la solution négative : (−${r})² = ${r*r}.`);
+    return deux(`Résoudre l’équation ${m(`x^2=${r*r}`)}.`,[qint(r),qint(-r)],`<p>${r*r} est positif : l’équation a deux solutions, un nombre et son opposé.</p><div class="ligne">${m(`x^2=${r*r}`)}</div><div class="ligne">⇔ ${it("x")} = √${r*r} ou ${it("x")} = −√${r*r}</div><div class="ligne">⇔ ${it("x")} = ${r} ou ${it("x")} = −${r}</div><div class="ligne">${it("S")} = {<b>−${r} ; ${r}</b>}</div>`,`N’oublie pas la solution négative : (−${r})² = ${r*r}.`);
   }
   const x0=niveau===0?alea(-6,9):choix([alea(-9,9),Q(nz(-9,9),choix([2,3,4,5]))]);
   const s=typeof x0==="number"?qint(x0):x0;
@@ -904,8 +1027,8 @@ function qEquations(niveau=1){
   return {theme:"Équations",reponse:`x = ${nbq(s)}`,
     html:`<p class="consigne">Résoudre l’équation.</p><div class="ligne">${m(eq)}</div><div class="ligne">${it("x")} = ${champNombre("r1","solution",{touches:["−","/"]})}</div>`,
     corriger(){const x=lireNombre("r1");if(!x)return null;if(qeq(x,s))return{ok:true};for(const p of pieges)if(qeq(x,p.v))return{ok:false,msg:p.msg};return{ok:false,msg:"Contrôle : remplace x par ta réponse dans les deux membres."};},
-    methode:`<p>${niveau===0?"On isole le terme en x, puis on divise par son coefficient.":"On regroupe les termes en x dans un membre et les nombres dans l’autre."}</p><div class="ligne">${m(eq)}</div>
-      ${niveau===0?`<div class="ligne">⇔ ${m(`${a}x=${nbtxt(qsub(rhs,qint(b)))}`)} ⇔ ${it("x")} = ${nbq(s)}</div>`:`<div class="ligne">⇔ ${m(`${a-c===1?"":a-c===-1?"-":a-c}x=${nbtxt(qsub(d,qint(b)))}`)} ⇔ ${it("x")} = ${nbq(s)}</div>`}
+    methode:`<p>${niveau===0?"On isole le terme en x, puis on divise par son coefficient.":"On regroupe les termes en x dans un membre et les nombres dans l’autre."} L’opération faite dans les deux membres est écrite en vert.</p>
+      ${resolutionAffine(a,qint(b),niveau===0?0:c,niveau===0?rhs:d).html}
       <p>Contrôle : pour x = ${nbq(s)}, les deux membres valent ${nb(g)}.</p>`,
     essai:{saisie:[nbtxt(s)],pieges:pieges.filter(p=>!qeq(p.v,s)).map(p=>({saisie:[nbtxt(p.v)]}))}};
   function deux(texte,sols,methode,manque=""){
@@ -926,7 +1049,8 @@ function qEquations(niveau=1){
 // ---------- 7. Fonctions ----------
 function qFonctions(niveau=1){
   const a=nz(-6,6),b=nz(-9,9);
-  const formes=niveau===0?[`${a}x${b<0?b:"+"+b}`]:niveau===1?[`${a}x${b<0?b:"+"+b}`,`x^2${b<0?b:"+"+b}`,`${alea(2,4)}x^2-${alea(1,9)}`]:[`x^2${b<0?b:"+"+b}x`,`-x^2+${alea(1,9)}`,`(x${b<0?b:"+"+b})^2`];
+  const co=a===1?"":a===-1?"-":a;
+  const formes=niveau===0?[`${co}x${b<0?b:"+"+b}`]:niveau===1?[`${co}x${b<0?b:"+"+b}`,`x^2${b<0?b:"+"+b}`,`${alea(2,4)}x^2-${alea(1,9)}`]:[`x^2${b<0?b:"+"+b}x`,`-x^2+${alea(1,9)}`,`(x${b<0?b:"+"+b})^2`];
   const f=choix(formes);
   const lettre=choix(["f","g","h"]);
   const antecedent=niveau>=1&&/^-?\d*x[+-]\d+$/.test(f)&&pile();
@@ -935,7 +1059,7 @@ function qFonctions(niveau=1){
     return {theme:"Fonctions",reponse:`${x0}`,
       html:`<p class="consigne">${it(lettre)} est la fonction définie par ${it(lettre)}(${it("x")}) = ${m(f)}. Déterminer l’antécédent de ${nb(y0)} par ${it(lettre)}.</p><div class="ligne">Antécédent : ${champNombre("r1","antécédent",{touches:["−","/"]})}</div>`,
       corriger(){const x=lireNombre("r1");if(!x)return null;if(qeq(x,qint(x0)))return{ok:true};if(qeq(x,pval(P(f),{x:y0})))return{ok:false,msg:`Tu as calculé l’image de ${nb(y0)}. On cherche ${it("x")} tel que ${it(lettre)}(${it("x")}) = ${nb(y0)}.`};return{ok:false,msg:`Résous l’équation ${m(`${f}=${nbtxt(y0)}`)}.`};},
-      methode:`<p>On cherche ${it("x")} tel que ${it(lettre)}(${it("x")}) = ${nb(y0)}.</p><div class="ligne">${m(`${f}=${nbtxt(y0)}`)} ⇔ ${it("x")} = <b>${x0}</b></div><p>Contrôle : ${it(lettre)}(${x0}) = ${nb(y0)}.</p>`,
+      methode:`<p>On cherche ${it("x")} tel que ${it(lettre)}(${it("x")}) = ${nb(y0)} : on résout l’équation.</p>${(()=>{const pf=P(f);return resolutionAffine((pf.x1||qint(0)).n,pf[""]||qint(0),0,y0).html;})()}<p>Contrôle : ${it(lettre)}(${nb(qint(x0))}) = ${nb(y0)}.</p>`,
       essai:{saisie:[String(x0)],pieges:[{saisie:[nbtxt(pval(P(f),{x:y0}))]}].filter(p=>p.saisie[0]!==String(x0))}};
   }
   const x0=niveau===0?alea(-5,6):nz(-5,5);
@@ -947,7 +1071,7 @@ function qFonctions(niveau=1){
   return {theme:"Fonctions",reponse:nb(y0),
     html:`<p class="consigne">${it(lettre)} est la fonction définie par ${it(lettre)}(${it("x")}) = ${m(f)}. Calculer l’image de ${nb(qint(x0))} par ${it(lettre)}.</p><div class="ligne">${it(lettre)}(${nb(qint(x0))}) = ${champNombre("r1","image",{touches:["−"]})}</div>`,
     corriger(){const x=lireNombre("r1");if(!x)return null;if(qeq(x,y0))return{ok:true};for(const p of pieges)if(qeq(x,p.v))return{ok:false,msg:p.msg};return{ok:false,msg:`Remplace ${it("x")} par ${par(x0)}, avec des parenthèses si le nombre est négatif.`};},
-    methode:`<div class="ligne">${it(lettre)}(${nb(qint(x0))}) = ${m(substitue)} = <b>${nb(y0)}</b></div>`,
+    methode:`<p>On remplace ${it("x")} par ${par(x0)}${x0<0?", entre parenthèses car il est négatif":""}.</p><div class="ligne">${it(lettre)}(${nb(qint(x0))}) = ${m(substitue)}</div>${lignesEgal(etapesCalcul(substitue))}`,
     essai:{saisie:[nbtxt(y0)],pieges:pieges.filter(p=>!qeq(p.v,y0)).map(p=>({saisie:[nbtxt(p.v)]}))}};
 }
 
@@ -1094,7 +1218,7 @@ function qArithmetique(niveau=1){
       if(np!==undefined)return{ok:false,msg:np===1?"1 n’est pas un nombre premier : on ne l’écrit pas.":`${np} n’est pas premier : ${np} = ${ecrireDecomp(decomposition(np)).replace(/\*/g," × ").replace(/\^(\d)/g,"<sup>$1</sup>")}. Continue la décomposition.`};
       return{ok:true};
     },
-    methode:`<p>On divise successivement par les nombres premiers 2, 3, 5, 7… tant que c’est possible.</p><div class="ligne">${n} = <b>${m(cible)}</b></div>`,
+    methode:`<p>On divise successivement par les nombres premiers 2, 3, 5, 7… tant que c’est possible.</p><div class="ligne">${n}</div>${lignesEgal([...etapesDecomposition(n),m(cible)].filter((l,i,T)=>T.indexOf(l)===i))}`,
     essai:{saisie:[cible],pieges:[{saisie:[(()=>{const ps=Object.keys(f).map(Number);const p=ps.find(x=>f[x]>=2);if(p) return `${p*p}*${n/(p*p)}`;return `${ps[0]*ps[1]}*${n/(ps[0]*ps[1])}`;})()]}]}};
 }
 
