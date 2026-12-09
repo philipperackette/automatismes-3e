@@ -233,7 +233,7 @@
 <p class="aide">Tu commences avec un joker. Il donne la réponse et garde ta série. Les réponses justes sans aide rapportent des points. Gagne des jokers avec les coupes, les étoiles d’or et toutes les 10 bonnes réponses (jusqu’à 3 jokers pour ces deux dernières). Après la coupe Or, chaque série de 10, 15, 20… bonnes réponses sans aide au niveau Défi rapporte une étoile d’or et une surprise. Après une erreur, réussis la question suivante sans aide : c’est le rattrapage, ta série reprend (une fois par série). Des surprises arrivent au fil des bonnes réponses. Objectif du jour : 10 bonnes réponses, avec ou sans méthode. Le bonus rapidité est facultatif. Tu as toujours le temps de finir ta question.</p>
 <p class="aide">Un nombre peut s’écrire en décimal (2,5), en fraction (5/2) ou en négatif avec la touche −. Pour une expression, utilise les touches sous la case : l’écriture lue par l’applet s’affiche dessous. Pour une décomposition, écris par exemple 2^3 × 3 × 5. La touche Entrée vérifie la réponse.</p>
 
-<footer class="aide"><span id="version">Version du 8 décembre 2026 · 2026120818</span></footer>
+<footer class="aide"><span id="version">Version du 9 décembre 2026 · 2026120921</span></footer>
 
 <script>
 "use strict";
@@ -769,9 +769,50 @@ function ecrireDecimal(mStr,e){ // "6.02", -7 → "0,000 000 602"
 }
 
 // ---------- 4. Développer ----------
+// Tableau de la distributivité (écriture du tableau de Philippe) :
+// lignes = termes du premier facteur, colonnes = termes du second.
+// f1, f2 : sources de sommes, par exemple "x-3", "2", "3a+5". Renvoie le tableau et la somme des produits.
+function tableauDistrib(f1,f2){
+  const T=s=>String(s).replace(/\s/g,"").match(/[+-]?[^+-]+/g).map(t=>t.replace(/^\+/,""));
+  const t1=T(f1),t2=T(f2);
+  const prods=t1.map(u=>t2.map(v=>ecrirePoly(pmul(P(u),P(v)))));
+  const html=`<table class="tableau tableau-distrib" aria-label="Tableau de la distributivité"><tr><th>×</th>${t2.map(v=>`<th>${m(v)}</th>`).join("")}</tr>`
+    +t1.map((u,i)=>`<tr><th>${m(u)}</th>${prods[i].map(p=>`<td>${m(p)}</td>`).join("")}</tr>`).join("")+`</table>`;
+  const somme=prods.flat().map((p,i)=>i===0||p.startsWith("-")?p:"+"+p).join("");
+  return {html,somme};
+}
+// Méthode « Développer » : un tableau par produit, puis l'écriture en ligne.
+function methodeTableaux(src,cible){
+  // termes de premier niveau, avec leur signe
+  const termes=[];let prof=0,debut=0;
+  for(let i=0;i<src.length;i++){
+    const c=src[i];
+    if(c==="(")prof++;else if(c===")")prof--;
+    else if((c==="+"||c==="-")&&prof===0&&i>0&&src[i-1]!=="^"){termes.push(src.slice(debut,i));debut=i;}
+  }
+  termes.push(src.slice(debut));
+  let tableaux="",ligne="",developpe=false;
+  termes.forEach((terme,n)=>{
+    const signe=/^[+-]/.test(terme)&&n>0?terme[0]:"";
+    const corps=n>0?terme.replace(/^[+-]/,""):terme;
+    let f1=null,f2=null,titre=corps;
+    let mm;
+    if((mm=corps.match(/^\(([^()]+)\)\(([^()]+)\)$/))){f1=mm[1];f2=mm[2];}
+    else if((mm=corps.match(/^\(([^()]+)\)\^2$/))){f1=f2=mm[1];titre=`${corps}=(${mm[1]})(${mm[1]})`;}
+    else if((mm=corps.match(/^(-?\d*x?)\(([^()]+)\)$/))&&mm[1]!==""){f1=mm[1]==="-"?"-1":mm[1];f2=mm[2];}
+    if(f1===null){ligne+=(n>0?(signe||"+"):"")+corps;return;}
+    developpe=true;
+    const {html,somme}=tableauDistrib(f1,f2);
+    tableaux+=`<div class="ligne">${m(titre)}</div>${html}`;
+    ligne+=n===0?somme:signe==="-"?`-(${somme})`:`+${somme}`.replace("+-","-");
+  });
+  if(!developpe) return `<div class="ligne">${m(src)} = <b>${m(cible)}</b></div>`;
+  const milieu=ligne===cible?"":` = ${m(ligne)}`;
+  return tableaux+`<div class="ligne">${m(src)}${milieu} = <b>${m(cible)}</b></div>`;
+}
 function qDevelopper(niveau=1){
   let src;
-  const a=nz(-7,7),b=nz(-7,7),c=alea(2,5),d=nz(-6,6),k=nz(-6,6);
+  const a=nz(-7,7),b=nz(-7,7),c=alea(2,5),d=nz(-6,6),k0=nz(-6,6),k=k0===1?2:k0; // k = 1 donnait « développer (x + b) »
   const s=n=>n<0?`-${-n}`:`+${n}`;
   if(niveau===0) src=choix([`${k}(x${s(b)})`,`${alea(2,5)}(${alea(2,5)}x${s(b)})`,`x(x${s(b)})`]);
   else if(niveau===1) src=choix([`(x${s(a)})(x${s(b)})`,`(${c}x${s(a)})(x${s(b)})`,`(x${s(a)})(${c}x${s(d)})`]);
@@ -780,7 +821,7 @@ function qDevelopper(niveau=1){
   const p=P(src);const cible=ecrirePoly(p);
   const pieges=[];
   const sq=src.match(/^\((\d*)x([+-]\d+)\)\^2$/);
-  if(sq){const cc=sq[1]?Number(sq[1]):1,aa=Number(sq[2]);pieges.push({src:`${cc*cc}x^2${aa*aa>=0?"+":""}${aa*aa}`,msg:`(a + b)² ≠ a² + b² : il manque le double produit 2 × ${cc===1?"x":cc+"x"} × ${aa<0?`(${aa})`:aa}.`});}
+  if(sq){const cc=sq[1]?Number(sq[1]):1,aa=Number(sq[2]);pieges.push({src:`${cc*cc}x^2${aa*aa>=0?"+":""}${aa*aa}`,msg:`Un carré est un produit : ${cc===1?"":cc}x ${aa<0?"−":"+"} ${Math.abs(aa)} multiplie ${cc===1?"":cc}x ${aa<0?"−":"+"} ${Math.abs(aa)}. Le tableau a quatre cases : il manque les deux produits « croisés ».`});}
   if(/^\(x[+-]\d+\)\(x[+-]\d+\)$/.test(src)){const [,u,v]=src.match(/^\(x([+-]\d+)\)\(x([+-]\d+)\)$/).map(Number);pieges.push({src:`x^2${u*v>=0?"+":""}${u*v}`,msg:"Chaque terme de la première parenthèse multiplie chaque terme de la seconde : il y a quatre produits."});}
   if(/^-?\d+\(.*\)-\(/.test(src)){const [g,dd]=src.split(/-(?=\(x)/);pieges.push({src:ecrirePoly(padd(P(g),P(dd.replace(/^\((.*)\)\((.*)\)$/,"($1)*($2)")),1)).replace(/^$/,"0")+"",msg:"Le signe − devant le produit change le signe de tous les termes du développement."});}
   return {theme:"Développer",reponse:m(cible),
@@ -791,14 +832,14 @@ function qDevelopper(niveau=1){
       for(const q of pieges)if(peq(r.p,P(q.src)))return{ok:false,msg:q.msg};
       return{ok:false,msg:"Contrôle en remplaçant x par une valeur simple, par exemple 1, dans l’expression de départ et dans ta réponse."};
     },
-    methode:`<p>${/\)\(|\^2/.test(src)?"Double distributivité : (a + b)(c + d) = ac + ad + bc + bd.":"Distributivité : k(a + b) = ka + kb."}${/\^2/.test(src)?" Un carré s’écrit comme un produit : (a + b)² = (a + b)(a + b).":""}</p>
-      <div class="ligne">${m(src)} = <b>${m(cible)}</b></div><p>Contrôle avec x = 1 : ${nb(pval(p,{x:qint(1)}))} des deux côtés.</p>`,
+    methode:`<p>${/\)\(|\^2/.test(src)?"Double distributivité : (a + b)(c + d) = ac + ad + bc + bd.":"Distributivité : k(a + b) = ka + kb."}${/\)\^2/.test(src)?" Un carré s’écrit comme un produit : (a + b)² = (a + b)(a + b).":""} Chaque terme d’une ligne multiplie chaque terme d’une colonne.</p>
+      ${methodeTableaux(src,cible)}<p>Contrôle avec x = 1 : ${nb(pval(p,{x:qint(1)}))} des deux côtés.</p>`,
     essai:{saisie:[cible],pieges:pieges.filter(q=>!peq(P(q.src),p)).map(q=>({saisie:[q.src]}))}};
 }
 
 // ---------- 5. Factoriser ----------
 function qFactoriser(niveau=1){
-  let depart,cible,pieges=[];
+  let depart,cible,pieges=[],etape=[],ab=null;
   const k=alea(2,9),a=alea(1,9),b=alea(2,9);
   if(niveau===0){
     const v=choix(["num","x","x2"]);
@@ -811,10 +852,14 @@ function qFactoriser(niveau=1){
     if(v==="diff2"){depart=`${b*b}x^2-${a*a}`;cible=`(${b}x-${a})(${b}x+${a})`;}
     if(v==="commun"){depart=`(x+${a})(x+${b})+${k}(x+${a})`;cible=`(x+${a})(x+${b+k})`;}
   } else {
-    const v=choix(["commun2","diff3","carre"]);
+    // 3e : seule identité au programme, a² − b² = (a − b)(a + b) (Philippe, 9/12) ; plus de x² + 2ax + a².
+    const v=choix(["commun2","diff3","diff4"]);
     if(v==="commun2"){depart=`(x+${a})^2+(x+${a})(x-${b})`;cible=`(x+${a})(2x+${a-b})`.replace("+-","-").replace("+0)",")");}
-    if(v==="diff3"){depart=`(x+${a})^2-${b*b}`;cible=`(x+${a-b})(x+${a+b})`.replace("+-","-").replace("+0)",")");}
-    if(v==="carre"){depart=`x^2+${2*a}x+${a*a}`;cible=`(x+${a})^2`;}
+    if(v==="diff3"){depart=`(x+${a})^2-${b*b}`;cible=`(x+${a-b})(x+${a+b})`.replace("+-","-").replace("+0)",")");
+      etape=[`(x+${a})^2-${b}^2`,`((x+${a})-${b})((x+${a})+${b})`];ab=[`x+${a}`,`${b}`];}
+    if(v==="diff4"){const bb=b===a?b+1:b; // a = b donnerait 4ax, sans facteur entre parenthèses
+      depart=`(x+${a})^2-(x-${bb})^2`;const d=a-bb,g=pgcd(2,Math.abs(d));cible=`${(a+bb)*g}(${2/g===1?"":2/g}x+${d/g})`.replace("+-","-"); // factorisation maximale (MA-05)
+      etape=[`((x+${a})-(x-${bb}))((x+${a})+(x-${bb}))`,`(x+${a}-x+${bb})(x+${a}+x-${bb})`];if(g===2)etape.push(`${a+bb}(2x+${d})`.replace("+-","-"));ab=[`x+${a}`,`x-${bb}`];}
   }
   const p=P(depart);
   return {theme:"Factoriser",reponse:m(cible),
@@ -826,8 +871,8 @@ function qFactoriser(niveau=1){
       for(const q of pieges)if(peq(r.p,P(q.src)))return{ok:false,msg:q.msg};
       return{ok:false,msg:"Développe ta réponse : tu dois retrouver l’expression de départ."};
     },
-    methode:`<p>${/\^2-\d+$|\)\^2-/.test(depart)||/^\d+x\^2-\d+$/.test(depart)?"On reconnaît une différence de deux carrés : a² − b² = (a − b)(a + b).":/x\^2\+\d+x\+\d+$/.test(depart)&&niveau===2?"On reconnaît a² + 2ab + b² = (a + b)².":"On repère le facteur commun à tous les termes, puis on le met en facteur."}</p>
-      <div class="ligne">${m(depart)} = <b>${m(cible)}</b></div><p>Contrôle : en développant ${m(cible)}, on retrouve ${m(ecrirePoly(p))}.</p>`,
+    methode:`<p>${/\^2-\d+$|\)\^2-/.test(depart)||/^\d+x\^2-\d+$/.test(depart)?"On reconnaît une différence de deux carrés : a² − b² = (a − b)(a + b).":"On repère le facteur commun à tous les termes, puis on le met en facteur."}</p>
+      ${ab?`<p>Avec a = ${m(ab[0])} et b = ${m(ab[1])}. Les parenthèses autour de a et de b protègent les signes.</p>`:""}<div class="ligne">${m(depart)} = ${etape.map(e=>m(e)+" = ").join("")}<b>${m(cible)}</b></div><p>Contrôle : en développant ${m(cible)}, on retrouve ${m(ecrirePoly(p))}.</p>`,
     essai:{saisie:[cible],pieges:[{saisie:[ecrirePoly(p)]},...pieges.map(q=>({saisie:[q.src]}))]}};
 }
 
