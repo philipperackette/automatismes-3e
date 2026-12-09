@@ -164,7 +164,7 @@
     .tableau input{width:3.1em;padding:4px 2px;font-size:1rem}
     .ligne{font-size:1.15rem}
   }
-.op-vert{color:var(--vert);font-weight:700}.deux-colonnes{display:flex;flex-wrap:wrap;gap:4px 28px}.note{font-size:.85em;color:var(--inksoft)}
+.op-vert{color:var(--vert);font-weight:700}.deux-colonnes{display:flex;flex-wrap:wrap;gap:4px 28px}.note{font-size:.85em;color:var(--inksoft)}.figure-courbe{margin:6px 0}.figure-courbe svg{width:100%;max-width:330px;height:auto;display:block}
 </style>
 </head>
 <body>
@@ -234,7 +234,7 @@
 <p class="aide">Tu commences avec un joker. Il donne la réponse et garde ta série. Les réponses justes sans aide rapportent des points. Gagne des jokers avec les coupes, les étoiles d’or et toutes les 10 bonnes réponses (jusqu’à 3 jokers pour ces deux dernières). Après la coupe Or, chaque série de 10, 15, 20… bonnes réponses sans aide au niveau Défi rapporte une étoile d’or et une surprise. Après une erreur, réussis la question suivante sans aide : c’est le rattrapage, ta série reprend (une fois par série). Des surprises arrivent au fil des bonnes réponses. Objectif du jour : 10 bonnes réponses, avec ou sans méthode. Le bonus rapidité est facultatif. Tu as toujours le temps de finir ta question.</p>
 <p class="aide">Un nombre peut s’écrire en décimal (2,5), en fraction (5/2) ou en négatif avec la touche −. Pour une expression, utilise les touches sous la case : l’écriture lue par l’applet s’affiche dessous. Pour une décomposition, écris par exemple 2^3 × 3 × 5. La touche Entrée vérifie la réponse.</p>
 
-<footer class="aide"><span id="version">Version du 9 décembre 2026 · 2026120925</span></footer>
+<footer class="aide"><span id="version">Version du 9 décembre 2026 · 2026120929</span></footer>
 
 <script>
 "use strict";
@@ -622,6 +622,7 @@ function erreurSaisie(){
     if(!texte) return "Complète toutes les cases.";
     if(champ.dataset.type==="expr"){const m=messageExpr(texte);if(m) return m;}
     else if(champ.dataset.type==="liste"){if(parseListe(texte)===null) return "Écris des nombres entiers séparés par des virgules ou des points-virgules, par exemple 1 ; 2 ; 4.";}
+    else if(champ.dataset.type==="listerel"){if(parseListeRel(texte)===null) return "Écris les nombres séparés par des points-virgules, par exemple −3 ; 1 ; 4.";}
     else if(parseNombre(texte)===null) return messageNombre(texte);
   }
   return null;
@@ -631,6 +632,17 @@ function parseListe(texte){
   const morceaux=String(texte).replace(/^\s*[{(\[]|[})\]]\s*$/g,"").replace(/\bet\b/g,";").replace(/\s[-–—]\s/g," ").split(/[;,\s  ]+/).filter(Boolean);
   if(!morceaux.length||morceaux.some(m=>!/^\d+$/.test(m))) return null;
   return morceaux.map(Number);
+}
+// Liste de nombres relatifs : « −3 ; 1 ; 4 » (le point-virgule sépare, la virgule reste décimale)
+function parseListeRel(texte){
+  const t=String(texte).replace(/^\s*[{(\[]|[})\]]\s*$/g,"").replace(/\bet\b/g,";");
+  const morceaux=t.split(/[;]+|\s{2,}|\s(?=[−–-]?\d)/).map(x=>x.trim()).filter(Boolean);
+  if(!morceaux.length) return null;
+  const v=morceaux.map(parseNombre);
+  return v.some(x=>x===null)?null:v;
+}
+function champListeRel(id,label){
+  return `<span class="saisie saisie-liste"><input type="text" inputmode="text" autocomplete="off" id="${id}" data-type="listerel" aria-label="${label}" placeholder="ex. −3 ; 1 ; 4"><span class="clavier" aria-label="Touches"><button type="button" class="touche" data-cible="${id}" data-ins="−" aria-label="Insérer le signe moins">−</button><button type="button" class="touche" data-cible="${id}" data-ins=" ; " aria-label="Insérer un point-virgule">;</button></span></span>`;
 }
 function champListe(id,label){
   return `<span class="saisie saisie-liste"><input type="text" inputmode="decimal" autocomplete="off" id="${id}" data-type="liste" aria-label="${label}" placeholder="ex. 1 ; 2 ; 4"></span>`;
@@ -1049,12 +1061,17 @@ function qEquations(niveau=1){
 
 // ---------- 7. Fonctions ----------
 function qFonctions(niveau=1){
+  // Image et antécédents : par une courbe, par un tableau de valeurs, par la formule.
+  {const r=hasard(),L=choix(["f","g","h"]);
+   if(r<0.3) return qFonctionsGraphe(niveau,L);
+   if(r<0.45) return qFonctionsTableau(niveau,L);
+   if(niveau===2&&r<0.65) return qFonctionsCarre(L);}
   const a=nz(-6,6),b=nz(-9,9);
   const co=a===1?"":a===-1?"-":a;
   const formes=niveau===0?[`${co}x${b<0?b:"+"+b}`]:niveau===1?[`${co}x${b<0?b:"+"+b}`,`x^2${b<0?b:"+"+b}`,`${alea(2,4)}x^2-${alea(1,9)}`]:[`x^2${b<0?b:"+"+b}x`,`-x^2+${alea(1,9)}`,`(x${b<0?b:"+"+b})^2`];
   const f=choix(formes);
   const lettre=choix(["f","g","h"]);
-  const antecedent=niveau>=1&&/^-?\d*x[+-]\d+$/.test(f)&&pile();
+  const antecedent=/^-?\d*x[+-]\d+$/.test(f)&&pile();
   if(antecedent){
     const x0=alea(-6,8);const y0=pval(P(f),{x:qint(x0)});
     return {theme:"Fonctions",reponse:`${x0}`,
@@ -1223,9 +1240,134 @@ function qArithmetique(niveau=1){
     essai:{saisie:[cible],pieges:[{saisie:[(()=>{const ps=Object.keys(f).map(Number);const p=ps.find(x=>f[x]>=2);if(p) return `${p*p}*${n/(p*p)}`;return `${ps[0]*ps[1]}*${n/(ps[0]*ps[1])}`;})()]}]}};
 }
 
+// ---------- 7 bis. Fonctions : courbe, tableau de valeurs, antécédents (programme de 3e) ----------
+// Courbe : ligne brisée de pente ±1 sur [−5 ; 5], sommets entiers ; toute valeur entière est atteinte en des abscisses entières.
+function tracerFonction(){
+  for(;;){
+    const ys=[alea(-2,2)];let d=pile()?1:-1;
+    for(let x=-4;x<=5;x++){if(hasard()<0.3)d=-d;let y=ys[ys.length-1]+d;if(y>4||y<-4){d=-d;y=ys[ys.length-1]+d;}ys.push(y);}
+    const sommets=ys.map((y,i)=>[i-5,y]).filter((p,i,T)=>i===0||i===T.length-1||(T[i-1][1]-p[1])*(T[i+1][1]-p[1])>0);
+    if(sommets.length>=4) return {ys,f:x=>ys[x+5],sommets};
+  }
+}
+function svgCourbe(c,lectures=[],nom="f"){
+  const u=26,xmin=-6,xmax=6,ymin=-5,ymax=5,W=(xmax-xmin)*u,H=(ymax-ymin)*u;
+  const X=x=>(x-xmin)*u,Y=y=>(ymax-y)*u;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Courbe représentative de la fonction ${nom} dans un repère">`;
+  for(let x=xmin;x<=xmax;x++)s+=`<line x1="${X(x)}" y1="0" x2="${X(x)}" y2="${H}" stroke="#DCE1E6"/>`;
+  for(let y=ymin;y<=ymax;y++)s+=`<line x1="0" y1="${Y(y)}" x2="${W}" y2="${Y(y)}" stroke="#DCE1E6"/>`;
+  s+=`<line x1="0" y1="${Y(0)}" x2="${W}" y2="${Y(0)}" stroke="#223" stroke-width="1.6"/><line x1="${X(0)}" y1="0" x2="${X(0)}" y2="${H}" stroke="#223" stroke-width="1.6"/>`;
+  s+=`<text x="${X(1)}" y="${Y(0)+15}" font-size="12" text-anchor="middle">1</text><text x="${X(0)-6}" y="${Y(1)+4}" font-size="12" text-anchor="end">1</text><text x="${X(0)-6}" y="${Y(0)+15}" font-size="12" text-anchor="end">0</text>`;
+  for(const l of lectures){
+    s+=`<line x1="${X(l.x)}" y1="${Y(0)}" x2="${X(l.x)}" y2="${Y(l.y)}" stroke="#2E6B45" stroke-width="2" stroke-dasharray="5 4"/><line x1="${X(0)}" y1="${Y(l.y)}" x2="${X(l.x)}" y2="${Y(l.y)}" stroke="#2E6B45" stroke-width="2" stroke-dasharray="5 4"/><circle cx="${X(l.x)}" cy="${Y(l.y)}" r="4.5" fill="#2E6B45"/>`;
+  }
+  s+=`<polyline points="${c.sommets.map(([x,y])=>`${X(x)},${Y(y)}`).join(" ")}" fill="none" style="stroke:var(--bleu)" stroke-width="2.6"/>`;
+  s+=`<text x="${X(c.sommets[c.sommets.length-1][0])-4}" y="${Y(c.sommets[c.sommets.length-1][1])-8}" font-size="14" font-style="italic" style="fill:var(--bleu)" text-anchor="end">𝒞${nom}</text>`;
+  return `<figure class="figure-courbe">${s}</svg></figure>`;
+}
+const egalesListes=(u,v)=>u.length===v.length&&[...u].sort((a,b)=>qnum(a)-qnum(b)).every((x,i)=>qeq(x,[...v].sort((a,b)=>qnum(a)-qnum(b))[i]));
+const listeTxt=L=>L.length?[...L].sort((a,b)=>qnum(a)-qnum(b)).map(x=>nb(x)).join(" ; "):"aucun";
+function qFonctionsGraphe(niveau,lettre){
+  const c=tracerFonction();
+  const veutImage=niveau===0?hasard()<0.6:hasard()<0.35;
+  if(veutImage){
+    const a=alea(-5,5),y=c.f(a);
+    return {theme:"Fonctions",reponse:nb(qint(y)),
+      html:`<p class="consigne">La courbe 𝒞${it(lettre)} représente une fonction ${it(lettre)}. Lire l’image de ${nb(qint(a))} par ${it(lettre)}.</p>${svgCourbe(c,[],lettre)}<div class="ligne">${it(lettre)}(${nb(qint(a))}) = ${champNombre("r1","image",{touches:["−"]})}</div>`,
+      corriger(){const x=lireNombre("r1");if(!x)return null;if(qeq(x,qint(y)))return{ok:true};
+        const ant=c.ys.map((v,i)=>[i-5,v]).filter(p=>p[1]===a).map(p=>p[0]);
+        if(ant.some(t=>qeq(x,qint(t))))return{ok:false,msg:`Tu as lu un antécédent de ${nb(qint(a))}. Pour l’image, on part de ${nb(qint(a))} sur l’axe des abscisses, on va jusqu’à la courbe et on lit l’ordonnée.`};
+        return{ok:false};},
+      methode:`<p>On part de ${nb(qint(a))} sur l’axe des abscisses (horizontal). On va verticalement jusqu’à la courbe, puis horizontalement jusqu’à l’axe des ordonnées, où on lit le résultat.</p>${svgCourbe(c,[{x:a,y}],lettre)}<div class="ligne">${it(lettre)}(${nb(qint(a))}) = <b>${nb(qint(y))}</b></div>`,
+      essai:{saisie:[String(y)],pieges:[]}};
+  }
+  // antécédents : une à trois solutions selon le niveau
+  const niveaux={};for(let x=-5;x<=5;x++){const v=c.f(x);(niveaux[v]=niveaux[v]||[]).push(x);}
+  const voulu=niveau===0?[1]:niveau===1?[1,2]:[2,3];
+  let cand=Object.entries(niveaux).filter(([,xs])=>voulu.includes(xs.length));
+  if(!cand.length) return qFonctionsGraphe(niveau,lettre);
+  const [kk,xs]=choix(cand);const k=Number(kk);const sols=xs.map(qint);
+  return {theme:"Fonctions",reponse:listeTxt(sols),
+    html:`<p class="consigne">La courbe 𝒞${it(lettre)} représente une fonction ${it(lettre)} sur [−5 ; 5]. Lire ${niveau===0?"l’antécédent":"tous les antécédents"} de ${nb(qint(k))} par ${it(lettre)}.${niveau>0?" S’il y en a plusieurs, sépare-les par des points-virgules.":""}</p>${svgCourbe(c,[],lettre)}<div class="ligne">${niveau===0?"Antécédent":"Antécédents"} : ${champListeRel("r1","antécédents")}</div>`,
+    corriger(){const L=parseListeRel(valeurChamp("r1"));if(!L)return null;if(egalesListes(L,sols))return{ok:true};
+      if(L.length===1&&qeq(L[0],qint(c.f(Math.max(-5,Math.min(5,k))))) &&!sols.some(s=>qeq(s,L[0])))return{ok:false,msg:`Tu as lu l’image de ${nb(qint(k))}. Pour un antécédent, on part de ${nb(qint(k))} sur l’axe des ordonnées (vertical).`};
+      if(L.every(x=>sols.some(s=>qeq(s,x)))&&L.length<sols.length)return{ok:false,msg:`Il en manque : la droite horizontale d’ordonnée ${nb(qint(k))} coupe la courbe ${sols.length} fois.`};
+      return{ok:false,msg:`Trace la droite horizontale d’ordonnée ${nb(qint(k))} : les antécédents sont les abscisses des points où elle coupe la courbe.`};},
+    methode:`<p>On part de ${nb(qint(k))} sur l’axe des ordonnées (vertical). On trace la droite horizontale d’ordonnée ${nb(qint(k))} : ${sols.length===1?"elle coupe la courbe en un point. On lit son abscisse.":`elle coupe la courbe en ${sols.length} points. On lit leurs abscisses.`}</p>${svgCourbe(c,xs.map(x=>({x,y:k})),lettre)}<div class="ligne">${sols.length===1?`L’antécédent de ${nb(qint(k))} est <b>${nb(sols[0])}</b>.`:`Les antécédents de ${nb(qint(k))} sont <b>${listeTxt(sols)}</b>.`}</div>`,
+    essai:{saisie:[xs.join(" ; ").replace(/-/g,"−")],pieges:[]}};
+}
+function qFonctionsTableau(niveau,lettre){
+  const xs=[];while(xs.length<6){const x=alea(-6,6);if(!xs.includes(x))xs.push(x);}xs.sort((a,b)=>a-b);
+  const ys=[];while(ys.length<6){const y=alea(-9,9);if(!ys.includes(y)&&!xs.includes(y))ys.push(y);}
+  const i=alea(0,5),image=pile();
+  const tab=`<table class="tableau"><tr><th>${it("x")}</th>${xs.map(x=>`<td>${nb(qint(x))}</td>`).join("")}</tr><tr><th>${it(lettre)}(${it("x")})</th>${ys.map(y=>`<td>${nb(qint(y))}</td>`).join("")}</tr></table>`;
+  const q=image?xs[i]:ys[i],rep=image?ys[i]:xs[i];
+  return {theme:"Fonctions",reponse:nb(qint(rep)),
+    html:`<p class="consigne">Voici un tableau de valeurs d’une fonction ${it(lettre)}. ${image?`Quelle est l’image de ${nb(qint(q))} par ${it(lettre)}`:`Quel est l’antécédent de ${nb(qint(q))} par ${it(lettre)} donné par le tableau`}${QM}</p>${tab}<div class="ligne">${image?`${it(lettre)}(${nb(qint(q))}) =`:"Antécédent :"} ${champNombre("r1","réponse",{touches:["−"]})}</div>`,
+    corriger(){const x=lireNombre("r1");if(!x)return null;if(qeq(x,qint(rep)))return{ok:true};
+      const autre=image?(ys.includes(q)?xs[ys.indexOf(q)]:null):(xs.includes(q)?ys[xs.indexOf(q)]:null);
+      if(autre!==null&&qeq(x,qint(autre)))return{ok:false,msg:image?"Tu as lu un antécédent. L’image se lit dans la ligne du bas, sous le nombre.":"Tu as lu une image. L’antécédent se lit dans la ligne du haut, au-dessus du nombre."};
+      return{ok:false,msg:image?`Cherche ${nb(qint(q))} dans la ligne de ${it("x")}, puis lis la valeur en dessous.`:`Cherche ${nb(qint(q))} dans la ligne de ${it(lettre)}(${it("x")}), puis lis la valeur au-dessus.`};},
+    methode:image?`<p>On cherche ${nb(qint(q))} dans la ligne de ${it("x")} et on lit la valeur en dessous, dans la ligne de ${it(lettre)}(${it("x")}).</p><div class="ligne">${it(lettre)}(${nb(qint(q))}) = <b>${nb(qint(rep))}</b></div>`:`<p>On cherche ${nb(qint(q))} dans la ligne de ${it(lettre)}(${it("x")}) et on lit la valeur au-dessus, dans la ligne de ${it("x")}.</p><div class="ligne">${it(lettre)}(${nb(qint(rep))}) = ${nb(qint(q))}, donc un antécédent de ${nb(qint(q))} est <b>${nb(qint(rep))}</b>.</div>`,
+    essai:{saisie:[String(rep)],pieges:[{saisie:[String(image?(ys.includes(q)?xs[ys.indexOf(q)]:rep):(xs.includes(q)?ys[xs.indexOf(q)]:rep))]}].filter(p=>p.saisie[0]!==String(rep))}};
+}
+function qFonctionsCarre(lettre){
+  const r=alea(2,9),c=nz(-9,9),k=r*r+c;
+  const f=`x^2${c<0?c:"+"+c}`;const sols=[qint(-r),qint(r)];
+  const op=vert(`${c>0?"−":"+"} ${Math.abs(c)}`);
+  return {theme:"Fonctions",reponse:`−${r} ; ${r}`,
+    html:`<p class="consigne">${it(lettre)} est la fonction définie par ${it(lettre)}(${it("x")}) = ${m(f)}. Déterminer tous les antécédents de ${nb(qint(k))} par ${it(lettre)}. Sépare-les par des points-virgules.</p><div class="ligne">Antécédents : ${champListeRel("r1","antécédents")}</div>`,
+    corriger(){const L=parseListeRel(valeurChamp("r1"));if(!L)return null;if(egalesListes(L,sols))return{ok:true};
+      if(L.length===1&&sols.some(s=>qeq(s,L[0])))return{ok:false,msg:`Il en manque un : un nombre et son opposé ont le même carré.`};
+      return{ok:false,msg:`Résous l’équation ${m(`${f}=${k}`)}.`};},
+    methode:`<p>On cherche ${it("x")} tel que ${it(lettre)}(${it("x")}) = ${nb(qint(k))} : on résout l’équation.</p><div class="ligne">${m(`${f}=${k}`)}</div><div class="ligne">⇔ ${m(f)} ${op} = ${nb(qint(k))} ${op}</div><div class="ligne">⇔ ${m(`x^2=${r*r}`)}</div><div class="ligne">⇔ ${it("x")} = √${r*r} ou ${it("x")} = −√${r*r}</div><div class="ligne">⇔ ${it("x")} = ${r} ou ${it("x")} = −${r}</div><div class="ligne">Les antécédents de ${nb(qint(k))} sont <b>−${r} ; ${r}</b>.</div>`,
+    essai:{saisie:[`-${r} ; ${r}`],pieges:[{saisie:[String(r)]}]}};
+}
+
+// ---------- 12. Grandeurs et mesures (programme de 3e : conversions, aires, volumes, grandeurs composées, agrandissement) ----------
+function qGrandeurs(niveau=1){
+  const types=niveau===0?["convLong","convAire","convVol","aire","pave"]:niveau===1?["convAire","convVol","vitesse","duree","disque","cylindre","pyramide","cone"]:["boule","agrandAire","agrandVol","vitesseInverse","convM3","debit","cone"];
+  const t=choix(types);
+  const Rnum=(texte,res,u,calc,pieges=[],touches=[])=>({theme:"Grandeurs et mesures",reponse:`${nb(res)} ${u}`,
+    html:`<p class="consigne">${texte}</p><div class="ligne">${champNombre("r1","réponse",{touches,large:true})} ${u}</div>`,
+    corriger(){const x=lireNombre("r1");if(!x)return null;if(qeq(x,res))return{ok:true};for(const p of pieges)if(qeq(x,p.v))return{ok:false,msg:p.m};return{ok:false};},
+    methode:calc,essai:{saisie:[nbtxt(res)],pieges:pieges.filter(p=>!qeq(p.v,res)).map(p=>({saisie:[nbtxt(p.v)]}))}});
+  const P10=e=>e>=0?ent(10**e):nb(Q(1,10**(-e)));
+  if(t==="convLong"){const U=["km","hm","dam","m","dm","cm","mm"];let i=alea(0,6),j=alea(0,6);while(j===i)j=alea(0,6);const v=D(choix(["3.5","42","0.8","125","7.25","60"]));const e=j-i;const res=qmul(v,e>=0?qint(10**e):Q(1,10**(-e)));
+    return Rnum(`Convertir ${nb(v)} ${U[i]} en ${U[j]}.`,res,U[j],`<p>D’une unité de longueur à la suivante, on multiplie ou on divise par 10 : 1 ${U[Math.min(i,j)]} = ${ent(10**Math.abs(e))} ${U[Math.max(i,j)]}.</p><div class="ligne">${nb(v)} ${U[i]} = ${nb(v)} ${e>0?"×":"÷"} ${ent(10**Math.abs(e))} ${U[j]} = <b>${nb(res)} ${U[j]}</b></div>`,[{v:qmul(v,e>=0?Q(1,10**e):qint(10**(-e))),m:"Tu as multiplié au lieu de diviser (ou l’inverse). Une unité plus petite donne un nombre plus grand."}]);}
+  if(t==="convAire"){const U=["km²","hm²","dam²","m²","dm²","cm²","mm²"];let i=alea(2,5),j=i+choix([-2,-1,1,2]);j=Math.max(0,Math.min(6,j));if(j===i)j=i+1;const v=D(choix(["2.5","35","0.4","150","8"]));const e=2*(j-i);const res=qmul(v,e>=0?qint(10**e):Q(1,10**(-e)));
+    return Rnum(`Convertir ${nb(v)} ${U[i]} en ${U[j]}.`,res,U[j],`<p>D’une unité d’aire à la suivante, on multiplie ou on divise par 100 : 1 ${U[Math.min(i,j)]} = ${ent(10**Math.abs(e))} ${U[Math.max(i,j)]} = 10<sup>${Math.abs(e)}</sup> ${U[Math.max(i,j)]}.</p><div class="ligne">${nb(v)} ${U[i]} = ${nb(v)} ${e>0?"×":"÷"} ${ent(10**Math.abs(e))} ${U[j]} = <b>${nb(res)} ${U[j]}</b></div>`,[{v:qmul(v,e>=0?qint(10**(e/2)):Q(1,10**(-e/2))),m:"Pour les aires, on multiplie ou divise par 100 d’une unité à la suivante, pas par 10."}]);}
+  if(t==="convVol"){const cas=choix([["dm³","L",1],["cm³","mL",1],["L","cm³",1000],["m³","L",1000],["cm³","L",Q(1,1000)],["mL","cL",Q(1,10)]]);const v=D(choix(["2.5","750","0.6","40","1.2"]));const k=typeof cas[2]==="number"?qint(cas[2]):cas[2];const res=qmul(v,k);
+    return Rnum(`Convertir ${nb(v)} ${cas[0]} en ${cas[1]}.`,res,cas[1],`<p>1 dm³ = 1 L ; 1 cm³ = 1 mL ; 1 m³ = 1 000 dm³ = 1 000 L ; 1 L = 1 000 cm³.</p><div class="ligne">${nb(v)} ${cas[0]} = ${qeq(k,qint(1))?"":`${nb(v)} × ${nb(k)} ${cas[1]} = `}<b>${nb(res)} ${cas[1]}</b></div>`);}
+  if(t==="aire"){if(pile()){const b=alea(3,12),h=alea(2,10),res=Q(b*h,2);return Rnum(`Un triangle a une base de ${b} cm et une hauteur associée de ${h} cm. Calculer son aire.`,res,"cm²",`<p>Aire d’un triangle = base × hauteur ÷ 2.</p><div class="ligne">${b} cm × ${h} cm ÷ 2 = ${b*h} cm² ÷ 2 = <b>${nb(res)} cm²</b></div>`,[{v:qint(b*h),m:"N’oublie pas de diviser par 2."}]);}
+    const L=alea(4,15),l=alea(2,9);return Rnum(`Un rectangle mesure ${L} m sur ${l} m. Calculer son aire.`,qint(L*l),"m²",`<div class="ligne">${L} m × ${l} m = <b>${L*l} m²</b></div>`,[{v:qint(2*(L+l)),m:"Tu as calculé le périmètre. L’aire est longueur × largeur."}]);}
+  if(t==="pave"){const a=alea(2,9),b=alea(2,9),c=alea(2,9);return Rnum(`Calculer le volume d’un pavé droit de dimensions ${a} cm, ${b} cm et ${c} cm.`,qint(a*b*c),"cm³",`<p>Volume d’un pavé droit = longueur × largeur × hauteur.</p><div class="ligne">${a} cm × ${b} cm × ${c} cm = <b>${a*b*c} cm³</b></div>`);}
+  if(t==="vitesse"){const v=choix([18,36,54,72,90,108]);const res=Q(v*1000,3600);return Rnum(`Convertir ${v} km/h en m/s.`,res,"m/s",`<p>${v} km/h : on parcourt ${v} km en 1 h, soit ${ent(v*1000)} m en 3 600 s.</p><div class="ligne">${v} km/h = ${frh(`${ent(v*1000)} m`,"3 600 s")} = <b>${nb(res)} m/s</b></div>`,[{v:qint(v*3.6),m:"Pour passer des km/h aux m/s, on divise par 3,6 : une vitesse en m/s est un nombre plus petit."}]);}
+  if(t==="vitesseInverse"){const v=choix([5,10,15,20,25,30]);const res=Q(v*36,10);return Rnum(`Convertir ${v} m/s en km/h.`,res,"km/h",`<p>${v} m/s : on parcourt ${v} m en 1 s, donc ${v} m × 3 600 = ${ent(v*3600)} m en 3 600 s, c’est-à-dire en 1 h.</p><div class="ligne">${v} m/s = ${frh(`${ent(v*3600)} m`,"1 h")} = ${frh(`${nb(Q(v*3600,1000))} km`,"1 h")} = <b>${nb(res)} km/h</b></div>`,[{v:Q(v*10,36),m:"Pour passer des m/s aux km/h, on multiplie par 3,6 : une vitesse en km/h est un nombre plus grand."}]);}
+  if(t==="duree"){const h=alea(1,4),mn=choix([15,30,45,12,6,24,36,48]);const res=qadd(qint(h),Q(mn,60));return Rnum(`Écrire ${h} h ${mn} min en heures, sous forme décimale.`,res,"h",`<p>Une heure fait 60 min : ${mn} min = ${frh(`${mn}`,"60")} h = ${nb(Q(mn,60))} h.</p><div class="ligne">${h} h ${mn} min = ${h} h + ${nb(Q(mn,60))} h = <b>${nb(res)} h</b></div>`,[{v:D(`${h}.${String(mn).padStart(2,"0")}`),m:`${h} h ${mn} min ne fait pas ${h},${String(mn).padStart(2,"0")} h : une heure fait 60 minutes, pas 100.`}]);}
+  if(t==="debit"){const d=choix([12,15,20,25]),mn=choix([5,8,10,12]);const res=qint(d*mn);return Rnum(`Un robinet a un débit de ${d} L/min. Quel volume d’eau coule en ${mn} min${QM}`,res,"L",`<p>Volume = débit × durée.</p><div class="ligne">${d} L/min × ${mn} min = <b>${d*mn} L</b></div>`);}
+  if(t==="convM3"){const v=D(choix(["2.5","0.8","12","0.35"]));const res=qmul(v,qint(1000000));return Rnum(`Convertir ${nb(v)} m³ en cm³.`,res,"cm³",`<p>1 m = 100 cm, donc 1 m³ = 100 cm × 100 cm × 100 cm = 1 000 000 cm³ = 10<sup>6</sup> cm³.</p><div class="ligne">${nb(v)} m³ = ${nb(v)} × 1 000 000 cm³ = <b>${nb(res)} cm³</b></div>`,[{v:qmul(v,qint(100)),m:"Pour les volumes, 1 m³ = 1 000 000 cm³ : on multiplie par 1 000 d’une unité à la suivante."}]);}
+  // Formules avec π : réponse = coefficient de π (valeur exacte)
+  const Rpi=(texte,coef,u,calc,pieges=[])=>({theme:"Grandeurs et mesures",reponse:`${nb(coef)}π ${u}`,
+    html:`<p class="consigne">${texte} Donner la valeur exacte.</p><div class="ligne">${champNombre("r1","coefficient de π")} ${it("π")} ${u}</div>`,
+    corriger(){const x=lireNombre("r1");if(!x)return null;if(qeq(x,coef))return{ok:true};for(const p of pieges)if(qeq(x,p.v))return{ok:false,msg:p.m};return{ok:false};},
+    methode:calc,essai:{saisie:[nbtxt(coef)],pieges:pieges.filter(p=>!qeq(p.v,coef)).map(p=>({saisie:[nbtxt(p.v)]}))}});
+  const PI=`<i>π</i>`;
+  if(t==="disque"){const r=alea(2,9);return Rpi(`Calculer l’aire d’un disque de rayon ${r} cm.`,qint(r*r),"cm²",`<p>Aire d’un disque = ${PI} × rayon².</p><div class="ligne">${PI} × (${r} cm)² = ${PI} × ${r*r} cm² = <b>${r*r}${PI} cm²</b></div>`,[{v:qint(2*r),m:`2 × ${PI} × r est le périmètre du cercle. L’aire est ${PI} × r².`}]);}
+  if(t==="cylindre"){const r=alea(2,6),h=alea(3,10);return Rpi(`Calculer le volume d’un cylindre de rayon ${r} cm et de hauteur ${h} cm.`,qint(r*r*h),"cm³",`<p>Volume d’un cylindre = aire de la base × hauteur = ${PI} × r² × h.</p><div class="ligne">${PI} × (${r} cm)² × ${h} cm = ${PI} × ${r*r} cm² × ${h} cm = <b>${r*r*h}${PI} cm³</b></div>`);}
+  if(t==="cone"){const r=choix([3,6]),h=alea(2,10);return Rpi(`Calculer le volume d’un cône de révolution de rayon ${r} cm et de hauteur ${h} cm.`,qint(r*r*h/3),"cm³",`<p>Volume d’un cône = ${frh(1,3)} × aire de la base × hauteur = ${frh(1,3)} × ${PI} × r² × h.</p><div class="ligne">${frh(1,3)} × ${PI} × (${r} cm)² × ${h} cm = ${frh(1,3)} × ${PI} × ${r*r} cm² × ${h} cm = ${frh(`${r*r*h}${PI} cm³`,3)} = <b>${r*r*h/3}${PI} cm³</b></div>`,[{v:qint(r*r*h),m:`N’oublie pas le ${frh(1,3)} : un cône a un volume trois fois plus petit que le cylindre de même base et de même hauteur.`}]);}
+  if(t==="pyramide"){const a=alea(2,9),h=3*alea(1,4);const res=qint(a*a*h/3);return Rnum(`Calculer le volume d’une pyramide de hauteur ${h} cm dont la base est un carré de côté ${a} cm.`,res,"cm³",`<p>Volume d’une pyramide = ${frh(1,3)} × aire de la base × hauteur.</p><div class="ligne">${frh(1,3)} × ${a} cm × ${a} cm × ${h} cm = ${frh(1,3)} × ${a*a} cm² × ${h} cm = ${frh(`${a*a*h} cm³`,3)} = <b>${nb(res)} cm³</b></div>`,[{v:qint(a*a*h),m:"N’oublie pas le 1/3 : la pyramide a un volume trois fois plus petit que le prisme de même base et de même hauteur."}]);}
+  if(t==="boule"){const r=choix([3,6]);const coef=qint(4*r**3/3);return Rpi(`Calculer le volume d’une boule de rayon ${r} cm.`,coef,"cm³",`<p>Volume d’une boule = ${frh(4,3)} × ${PI} × r³.</p><div class="ligne">${frh(4,3)} × ${PI} × (${r} cm)³ = ${frh(4,3)} × ${PI} × ${r**3} cm³ = ${frh(`${4*r**3}${PI} cm³`,3)} = <b>${nb(coef)}${PI} cm³</b></div>`,[{v:qint(4*r*r),m:`4 × ${PI} × r² est l’aire de la sphère. Le volume de la boule est ${frh(4,3)} × ${PI} × r³.`}]);}
+  if(t==="agrandAire"){const k=choix([2,3,D("1.5"),D("0.5")]),kq=typeof k==="number"?qint(k):k,A=choix([12,20,8,36]);const res=qmul(qint(A),qmul(kq,kq));const ag=qnum(kq)>1;
+    return Rnum(`Une figure a une aire de ${A} cm². On l’${ag?"agrandit":"réduit"} à l’échelle ${nb(kq)}. Quelle est l’aire de la nouvelle figure${QM}`,res,"cm²",`<p>Dans ${ag?"un agrandissement":"une réduction"} de rapport k, les longueurs sont multipliées par k et les aires par k².</p><div class="ligne">${A} cm² × ${nb(kq)}² = ${A} cm² × ${nb(qmul(kq,kq))} = <b>${nb(res)} cm²</b></div>`,[{v:qmul(qint(A),kq),m:`Les aires ne sont pas multipliées par ${nb(kq)} mais par ${nb(kq)}² = ${nb(qmul(kq,kq))}.`}]);}
+  // agrandVol
+  const k=choix([2,3,D("0.5")]),kq=typeof k==="number"?qint(k):k,V=choix([8,16,40,24]);const res=qmul(qint(V),qmul(kq,qmul(kq,kq)));const ag=qnum(kq)>1;
+  return Rnum(`Un solide a un volume de ${V} cm³. On l’${ag?"agrandit":"réduit"} à l’échelle ${nb(kq)}. Quel est le volume du nouveau solide${QM}`,res,"cm³",`<p>Dans ${ag?"un agrandissement":"une réduction"} de rapport k, les longueurs sont multipliées par k, les aires par k² et les volumes par k³.</p><div class="ligne">${V} cm³ × ${nb(kq)}³ = ${V} cm³ × ${nb(qmul(kq,qmul(kq,kq)))} = <b>${nb(res)} cm³</b></div>`,[{v:qmul(qint(V),kq),m:`Les volumes sont multipliés par k³ = ${nb(qmul(kq,qmul(kq,kq)))}, pas par k.`},{v:qmul(qint(V),qmul(kq,kq)),m:"k² concerne les aires ; pour un volume, c’est k³."}]);
+}
+
 const CONFIG={
   cle:"automatismes-3e-progression-v1",
-  revision:1,
+  revision:2, // 9/12 : Fonctions (courbe, tableau, antécédents) et Grandeurs et mesures
   themes:[
     {id:"relatifs",libelle:"Relatifs et priorités",gen:qRelatifs,piste:"Respecte les priorités et la règle des signes. Attention : −3² = −9 mais (−3)² = 9."},
     {id:"fractions",libelle:"Fractions",gen:qFractions,piste:"Même dénominateur pour ajouter ; numérateurs et dénominateurs entre eux pour multiplier ; inverse pour diviser."},
@@ -1233,10 +1375,11 @@ const CONFIG={
     {id:"developper",libelle:"Développer",gen:qDevelopper,piste:"Chaque terme du premier facteur multiplie chaque terme du second. Contrôle avec x = 1."},
     {id:"factoriser",libelle:"Factoriser",gen:qFactoriser,piste:"Cherche un facteur commun, ou reconnais a² − b² = (a − b)(a + b). Contrôle en développant."},
     {id:"equations",libelle:"Équations",gen:qEquations,piste:"Regroupe les termes en x d’un côté. Un produit est nul si l’un de ses facteurs est nul."},
-    {id:"fonctions",libelle:"Fonctions",gen:qFonctions,piste:"Image : on remplace x. Antécédent : on résout f(x) = valeur donnée."},
+    {id:"fonctions",libelle:"Fonctions",gen:qFonctions,piste:"Image de a : on part de a (sur l’axe des abscisses, dans la ligne de x, ou dans la formule). Antécédent de b : on part de b (sur l’axe des ordonnées, dans la ligne de f(x)) ou on résout f(x) = b."},
     {id:"pourcentages",libelle:"Pourcentages",gen:qPourcentages,piste:"Augmenter de t % : multiplier par 1 + t/100. Diminuer : par 1 − t/100.",bonus:15},
     {id:"geometrie",libelle:"Pythagore, Thalès",gen:qGeometrie,piste:"Pythagore : l’hypoténuse au carré est la somme des carrés des deux autres côtés. Thalès : les longueurs sont proportionnelles.",bonus:15},
     {id:"statproba",libelle:"Statistiques, probabilités",gen:qStatProba,piste:"Moyenne : somme ÷ effectif. Médiane : on range d’abord. Probabilité : issues favorables ÷ issues possibles."},
+    {id:"grandeurs",libelle:"Grandeurs et mesures",gen:qGrandeurs,piste:"Garde l’unité à chaque étape. Aires : ×100 d’une unité à la suivante ; volumes : ×1 000. Agrandissement de rapport k : longueurs ×k, aires ×k², volumes ×k³.",bonus:15},
     {id:"arithmetique",libelle:"Arithmétique",gen:qArithmetique,piste:"Divise par 2, 3, 5, 7… tant que c’est possible. Chaque facteur doit être premier."},
   ]
 };
